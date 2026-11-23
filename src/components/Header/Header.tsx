@@ -1,7 +1,18 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+
+import { useAuth } from "../../contexts/AuthContext";
+
 import "./Header.css";
 
 export default function Header() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
+
   return (
     <header className="header">
       <div className="container header-content">
@@ -14,9 +25,27 @@ export default function Header() {
           <Link to="/#sobre">Sobre nós</Link>
         </nav>
 
-        <Link to="/login" className="header-login">
-          Entrar <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="header-actions">
+          {isAuthenticated && user ? (
+            <>
+              <span className="header-username">
+                Olá, <strong>{user.nome.split(" ")[0]}</strong>
+              </span>
+
+              <button
+                type="button"
+                className="header-logout"
+                onClick={handleLogout}
+              >
+                Sair
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="header-login">
+              Entrar
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );

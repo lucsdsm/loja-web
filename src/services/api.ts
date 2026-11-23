@@ -8,12 +8,19 @@ export const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  const token = getToken();
+api.interceptors.request.use(
+  (config) => {
+    const token = getToken();
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+    if (token && !config.headers.has("Authorization")) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
 
-  return config;
-});
+    return config;
+  },
+  undefined,
+  {
+    runWhen: ({ method, url }) =>
+      method !== "post" || (url !== "/auth/login" && url !== "/auth/cadastro"),
+  },
+);

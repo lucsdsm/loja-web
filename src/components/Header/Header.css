@@ -70,3 +70,56 @@
     font-size: 23px;
   }
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-username {
+  color: #777777;
+  font-size: 14px;
+}
+
+.header-username strong {
+  color: #242424;
+  font-weight: 600;
+}
+
+.header-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+
+  background: #f7f7f7;
+  color: #444444;
+
+  border: 1px solid #e8e8e8;
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: 0.2s;
+}
+
+.header-logout:hover {
+  background: #eeeeee;
+  border-color: #dddddd;
+}
+
+@media (max-width: 600px) {
+  .header-actions {
+    gap: 10px;
+  }
+
+  .header-username {
+    font-size: 12px;
+  }
+
+  .header-logout {
+    padding: 10px 14px;
+  }
+}

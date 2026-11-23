@@ -3,6 +3,11 @@ export interface LoginRequest {
   senha: string;
 }
 
+export interface User {
+  nome: string;
+  email: string;
+}
+
 export interface LoginResponse {
-  token: string;
+  accessToken: string;
 }
