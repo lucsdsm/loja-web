@@ -1,40 +1,11 @@
 import { Link } from "react-router-dom";
 import Header from "../../components/Header/Header.tsx";
 import Footer from "../../components/Footer/Footer.tsx";
-import type { Veiculo } from "../../types/veiculo";
-import FotoVeiculo from "../../components/FotoVeiculo/FotoVeiculo.tsx";
-import { useFotoPrincipal, useListagem, usePaginaCatalogo } from "./ListagemVeiculos.ts";
+import { useListagem, usePaginaCatalogo } from "./ListagemVeiculos.ts";
 import "../../styles/veiculos.css";
 import "./ListagemVeiculos.css";
 
-function VeiculoCard({ veiculo, retorno }: { veiculo: Veiculo; retorno: string }) {
-  const { foto, carregandoFoto } = useFotoPrincipal(veiculo.id);
-  const titulo = veiculo.marca + " " + veiculo.modelo;
-
-  return (
-    <article className="veiculo-card">
-      <Link to={`/veiculos/${veiculo.id}${retorno}`} className="veiculo-card-link">
-        <div className="veiculo-foto">
-          {carregandoFoto
-            ? <div className="veiculo-foto-vazia">Carregando foto…</div>
-            : <FotoVeiculo key={foto?.id} foto={foto} alt="" lazy />}
-        </div>
-        <div className="veiculo-card-conteudo">
-          <span className={`veiculo-situacao ${veiculo.situacao}`}>
-            {veiculo.situacao}
-          </span>
-          <h2>{titulo}</h2>
-          <p>{veiculo.anoFabricacao}/{veiculo.anoModelo} · {veiculo.quilometragem} km</p>
-          <p>{veiculo.combustivel} · {veiculo.transmissao}</p>
-          <div className="veiculo-card-rodape">
-            <strong>R$ {veiculo.preco}</strong>
-            <span>Ver detalhes <span aria-hidden="true">↗</span></span>
-          </div>
-        </div>
-      </Link>
-    </article>
-  );
-}
+import VeiculoCartao from "../../components/VeiculoCartao/VeiculoCartao.tsx";
 
 function Lista({ pagina }: { pagina: number }) {
   const { resultado, erro, tentarNovamente } = useListagem(pagina);
@@ -66,7 +37,7 @@ function Lista({ pagina }: { pagina: number }) {
       </p>
       <div className="veiculos-grid">
         {resultado.content.map((veiculo) => (
-          <VeiculoCard key={veiculo.id} veiculo={veiculo} retorno={pagina > 1 ? `?pagina=${pagina}` : ""} />
+          <VeiculoCartao key={veiculo.id} veiculo={veiculo} retorno={pagina > 1 ? `?pagina=${pagina}` : ""} />
         ))}
       </div>
       {resultado.totalPages > 1 && (

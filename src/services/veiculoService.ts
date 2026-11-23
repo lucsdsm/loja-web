@@ -1,10 +1,14 @@
 import { api } from "./api";
-import type { FotografiaVeiculo, PaginaVeiculos, Veiculo } from "../types/veiculo";
+import type { CadastroVeiculo, FotografiaVeiculo, PaginaVeiculos, Veiculo } from "../types/veiculo";
 
-// As consultas de catálogo são públicas, inclusive quando há um JWT expirado na sessão.
 const headers = { Authorization: false } as const;
 
 export const veiculoService = {
+  async cadastrar(dados: CadastroVeiculo) {
+    const { data } = await api.post<Veiculo>("/veiculos", dados);
+    return data;
+  },
+
   async listar(pagina: number, signal: AbortSignal) {
     const { data } = await api.get<PaginaVeiculos>("/veiculos", {
       params: { pagina, tamanho: 9 },

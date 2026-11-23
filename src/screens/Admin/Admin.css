@@ -1,0 +1,118 @@
+.admin-page {
+  min-height: 70vh;
+  padding: clamp(38px, 7vw, 76px) 0;
+  background: #f8f8f7;
+}
+
+.admin-page h1 {
+  margin-bottom: 24px;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.admin-form {
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid #e8e8e8;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-form h2 {
+  margin-bottom: 18px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.admin-form fieldset {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border: 0;
+}
+
+.admin-campos-veiculo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-linha {
+  grid-column: 1 / -1;
+}
+
+.admin-form label {
+  display: grid;
+  gap: 6px;
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-form :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 400;
+}
+
+.admin-form textarea {
+  resize: vertical;
+}
+
+.admin-form button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 11px 18px;
+  border: 1px solid #242424;
+  border-radius: 9px;
+  background: #242424;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-form button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.admin-mensagem {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.admin-mensagem.erro {
+  color: #9d2929;
+}
+
+.admin-mensagem.sucesso {
+  color: #315b46;
+}
+
+.admin-mensagem a {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-campos-veiculo {
+    grid-template-columns: 1fr;
+  }
+}

@@ -20,6 +20,7 @@ export default function Header() {
         </nav>
 
         <div className="header-actions">
+          {user?.perfil === "ADMIN" && <NavLink to="/admin" className="header-admin">Painel admin</NavLink>}
           {isAuthenticated && user ? (
             <>
               <span className="header-username">

@@ -77,6 +77,17 @@
   gap: 18px;
 }
 
+.header-admin {
+  color: #444444;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.header-admin:hover,
+.header-admin.active {
+  text-decoration: underline;
+}
+
 .header-username {
   color: #777777;
   font-size: 14px;
@@ -113,6 +124,10 @@
 @media (max-width: 600px) {
   .header-actions {
     gap: 10px;
+  }
+
+  .header-actions:has(.header-admin) .header-username {
+    display: none;
   }
 
   .header-username {

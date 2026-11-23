@@ -3,6 +3,7 @@ import Home from "./screens/Home/Home.tsx";
 import Login from "./screens/Login/Login.tsx";
 import ListagemVeiculos from "./screens/ListagemVeiculos/ListagemVeiculos.tsx";
 import DetalheVeiculo from "./screens/DetalheVeiculo/DetalheVeiculo.tsx";
+import Admin from "./screens/Admin/Admin.tsx";
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/veiculos" element={<ListagemVeiculos />} />
       <Route path="/veiculos/:id" element={<DetalheVeiculo />} />
+      <Route path="/admin" element={<Admin />} />
     </Routes>
   );
 }

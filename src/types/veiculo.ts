@@ -27,6 +27,8 @@ export interface FotografiaVeiculo {
   url: string;
 }
 
+export type CadastroVeiculo = Omit<Veiculo, "id" | "criadoEm" | "atualizadoEm">;
+
 export interface PaginaVeiculos {
   content: Veiculo[];
   number: number;
