@@ -1,0 +1,201 @@
+.hero {
+  background: #f8f8f7;
+  min-height: 650px;
+}
+
+.hero-content {
+  padding-top: 110px;
+  padding-bottom: 36px;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #666666;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: #70a58b;
+  border-radius: 50%;
+}
+
+.hero h1 {
+  margin-top: 30px;
+  font-size: clamp(44px, 6vw, 78px);
+  letter-spacing: -4px;
+  font-weight: 600;
+  line-height: 1.12;
+}
+
+.hero h1 span {
+  color: #999999;
+}
+
+.hero-description {
+  margin-top: 28px;
+  max-width: 480px;
+  color: #777777;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.hero-actions {
+  margin-top: 34px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  padding: 16px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.primary-button {
+  background: #242424;
+  color: #ffffff;
+}
+
+.primary-button:hover {
+  background: #444444;
+}
+
+.secondary-button {
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  color: #444444;
+}
+
+.secondary-button:hover {
+  border-color: #aaaaaa;
+}
+
+.hero-bottom {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 100px;
+  padding-top: 24px;
+  border-top: 1px solid #e7e7e7;
+  color: #999999;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  font-weight: 600;
+}
+
+.about-section {
+  padding: 110px 0 120px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 35px;
+  margin-bottom: 40px;
+}
+
+.section-eyebrow {
+  color: #888888;
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  font-weight: 700;
+}
+
+.section-heading h2 {
+  max-width: 550px;
+  margin-top: 18px;
+  font-size: clamp(28px, 3.5vw, 43px);
+  letter-spacing: -1.7px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.section-heading > p {
+  max-width: 280px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #888888;
+}
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.benefit-card {
+  min-height: 240px;
+  padding: 28px;
+  background: #fafafa;
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.benefit-number {
+  color: #aaaaaa;
+  font-size: 13px;
+}
+
+.benefit-card h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.benefit-card p {
+  color: #888888;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .hero-content {
+    padding-top: 80px;
+  }
+
+  .hero h1 {
+    letter-spacing: -2px;
+  }
+
+  .hero-bottom {
+    margin-top: 70px;
+  }
+
+  .hero-bottom span:last-child {
+    display: none;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .benefits-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-section {
+    padding: 75px 0;
+  }
+}
