@@ -7,6 +7,11 @@ import type { SituacaoVeiculo } from "../../types/veiculo";
 
 type Mensagem = { tipo: "sucesso" | "erro"; texto: string; veiculoId?: number };
 
+const limiteFotoMB = 5;
+const limiteEnvioMB = 12;
+const bytesPorMB = 1024 * 1024;
+const limitesFotos = `Limite de ${limiteFotoMB} MB por foto e ${limiteEnvioMB} MB por envio.`;
+
 const ler = (dados: FormData, campo: string) => String(dados.get(campo) ?? "");
 
 function mensagemErro(erro: unknown) {
@@ -16,6 +21,7 @@ function mensagemErro(erro: unknown) {
       case 401: return "Sua sessão expirou. Entre novamente.";
       case 403: return "Sua conta não tem permissão para fazer este cadastro.";
       case 409: return "Já existe um usuário com este e-mail.";
+      case 413: return `As fotos excedem o tamanho permitido. ${limitesFotos}`;
     }
   }
   return "Não foi possível concluir o cadastro. Tente novamente.";
@@ -66,6 +72,22 @@ export function useAdmin() {
     return { tipo: "sucesso", texto: `Usuário ${novoUsuario.nome} cadastrado.` };
   });
   const veiculo = useCadastro(async (dados) => {
+    const fotos = dados.getAll("fotos").filter(
+      (arquivo): arquivo is File => arquivo instanceof File && arquivo.name !== "",
+    );
+    if (!fotos.length) {
+      return { tipo: "erro", texto: "Selecione pelo menos uma foto do veículo." };
+    }
+    if (fotos.some((foto) => !foto.size)) {
+      return { tipo: "erro", texto: "Selecione fotos JPEG ou PNG com conteúdo." };
+    }
+    if (fotos.some((foto) => foto.size > limiteFotoMB * bytesPorMB)) {
+      return { tipo: "erro", texto: `Cada foto pode ter até ${limiteFotoMB} MB.` };
+    }
+    if (fotos.reduce((total, foto) => total + foto.size, 0) >= limiteEnvioMB * bytesPorMB) {
+      return { tipo: "erro", texto: `O envio completo pode ter até ${limiteEnvioMB} MB. Reduza o tamanho das fotos.` };
+    }
+
     const novoVeiculo = await veiculoService.cadastrar({
       marca: ler(dados, "marca").trim(),
       modelo: ler(dados, "modelo").trim(),
@@ -78,10 +100,10 @@ export function useAdmin() {
       preco: Number(ler(dados, "preco")),
       descricao: ler(dados, "descricao").trim(),
       situacao: ler(dados, "situacao") as SituacaoVeiculo,
-    });
+    }, fotos);
     return { tipo: "sucesso", texto: "Veículo cadastrado.", veiculoId: novoVeiculo.id };
   });
 
   const anoMaximo = new Date().getFullYear() + 1;
-  return { isAuthenticated, isAdmin: user?.perfil === "ADMIN", anoMaximo, usuario, veiculo };
+  return { isAuthenticated, isAdmin: user?.perfil === "ADMIN", anoMaximo, limitesFotos, usuario, veiculo };
 }

@@ -4,8 +4,14 @@ import type { CadastroVeiculo, FotografiaVeiculo, PaginaVeiculos, Veiculo } from
 const headers = { Authorization: false } as const;
 
 export const veiculoService = {
-  async cadastrar(dados: CadastroVeiculo) {
-    const { data } = await api.post<Veiculo>("/veiculos", dados);
+  async cadastrar(dados: CadastroVeiculo, fotos: File[]) {
+    const formulario = new FormData();
+    formulario.append("dados", new Blob([JSON.stringify(dados)], { type: "application/json" }));
+    fotos.forEach((foto) => formulario.append("fotos", foto));
+
+    const { data } = await api.post<Veiculo>("/veiculos", formulario, {
+      headers: { "Content-Type": false },
+    });
     return data;
   },
 

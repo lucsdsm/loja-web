@@ -5,7 +5,7 @@ import { useAdmin } from "./Admin.ts";
 import "./Admin.css";
 
 export default function Admin() {
-  const { isAuthenticated, isAdmin, anoMaximo, usuario, veiculo } = useAdmin();
+  const { isAuthenticated, isAdmin, anoMaximo, limitesFotos, usuario, veiculo } = useAdmin();
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
@@ -51,6 +51,11 @@ export default function Admin() {
                     </select>
                   </label>
                   <label className="admin-linha">Descrição<textarea name="descricao" rows={4} maxLength={10000} required /></label>
+                  <label className="admin-linha">
+                    Fotos do veículo
+                    <input name="fotos" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple required aria-describedby="admin-fotos-ajuda" />
+                    <small id="admin-fotos-ajuda">Selecione pelo menos uma foto JPEG ou PNG. A primeira será a principal. {limitesFotos}</small>
+                  </label>
                   <button type="submit">{veiculo.enviando ? "Cadastrando…" : "Cadastrar veículo"}</button>
                 </fieldset>
                 {veiculo.mensagem && (
