@@ -1,0 +1,70 @@
+.veiculos-pagina {
+  min-height: 70vh;
+  padding: clamp(38px, 7vw, 84px) 0;
+  background: #f8f8f7;
+}
+
+.veiculos-pagina h1 {
+  margin-bottom: 22px;
+  font-size: clamp(36px, 5.5vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+}
+
+.veiculos-pagina h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.veiculo-mensagem {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 14px;
+}
+
+.veiculo-foto {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #eeeeec;
+  border-radius: 13px 13px 0 0;
+}
+
+.veiculo-situacao {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 30px;
+  background: #efefee;
+  color: #525252;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.veiculo-situacao.DISPONIVEL {
+  background: #e6f1eb;
+  color: #315b46;
+}
+
+.veiculo-mensagem {
+  padding: 28px;
+}
+
+.veiculo-mensagem .veiculo-acao {
+  margin-top: 12px;
+}
+
+.veiculo-acao {
+  display: inline-block;
+  padding: 10px 15px;
+  border: 1px solid #e8e8e8;
+  border-radius: 9px;
+  background: #fff;
+  color: #242424;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.veiculo-acao:hover {
+  border-color: #999;
+}

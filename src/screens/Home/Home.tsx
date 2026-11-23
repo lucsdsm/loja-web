@@ -1,28 +1,8 @@
 import { Link } from "react-router-dom";
-import Header from "../../components/Header/Header";
-import Footer from "../../components/Footer/Footer";
-import "./home.css";
-
-const benefits = [
-  {
-    number: "01",
-    title: "Veículos selecionados",
-    description:
-      "Explore nosso catálogo e encontre o veículo ideal para você.",
-  },
-  {
-    number: "02",
-    title: "Informações completas",
-    description:
-      "Consulte fotos, preços, quilometragem e características.",
-  },
-  {
-    number: "03",
-    title: "Test drive",
-    description:
-      "Agende uma experiência para conhecer seu próximo veículo.",
-  },
-];
+import Header from "../../components/Header/Header.tsx";
+import Footer from "../../components/Footer/Footer.tsx";
+import { benefits } from "./Home.ts";
+import "./Home.css";
 
 export default function Home() {
   return (
@@ -48,8 +28,8 @@ export default function Home() {
             </p>
 
             <div className="hero-actions">
-              <Link to="/login" className="primary-button">
-                Acessar minha conta
+              <Link to="/veiculos" className="primary-button">
+                Ver veículos
                 <span aria-hidden="true">↗</span>
               </Link>
 

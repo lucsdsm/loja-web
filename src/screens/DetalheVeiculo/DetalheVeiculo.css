@@ -1,0 +1,138 @@
+.veiculo-ficha {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 14px;
+}
+
+.veiculo-descricao {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 14px;
+}
+
+.veiculo-datas {
+  color: #646464;
+  font-size: 14px;
+}
+
+.veiculo-ficha dt {
+  color: #646464;
+  font-size: 14px;
+}
+
+.veiculo-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+
+.veiculo-voltar {
+  color: #545454;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.veiculo-datas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.veiculo-voltar {
+  display: inline-block;
+  margin-bottom: 22px;
+}
+
+.veiculo-voltar:hover {
+  text-decoration: underline;
+}
+
+.veiculo-detalhe-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.veiculo-foto-detalhe {
+  border-radius: 14px;
+}
+
+.veiculo-foto-detalhe img {
+  object-fit: contain;
+}
+
+.veiculo-miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.veiculo-miniaturas button {
+  width: 84px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: #eeeeec;
+}
+
+.veiculo-miniaturas button[aria-pressed="true"] {
+  border-color: #242424;
+}
+
+.veiculo-ficha {
+  padding: clamp(18px, 3vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.veiculo-descricao {
+  padding: clamp(18px, 3vw, 28px);
+  overflow-wrap: anywhere;
+}
+
+.veiculo-resumo {
+  padding: 0 0 18px;
+  margin-bottom: 18px;
+  border-top: 0;
+  border-bottom: 1px solid #eee;
+}
+
+.veiculo-resumo strong {
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.veiculo-ficha dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.veiculo-ficha dd {
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.veiculo-descricao {
+  margin-top: 20px;
+}
+
+.veiculo-descricao p {
+  margin: 12px 0 18px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .veiculo-detalhe-grid {
+    grid-template-columns: 1fr;
+  }
+}

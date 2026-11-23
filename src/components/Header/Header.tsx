@@ -1,17 +1,10 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
-import { useAuth } from "../../contexts/AuthContext";
-
+import { useHeader } from "./Header.ts";
 import "./Header.css";
 
 export default function Header() {
-  const { user, isAuthenticated, logout } = useAuth();
-  const navigate = useNavigate();
-
-  function handleLogout() {
-    logout();
-    navigate("/");
-  }
+  const { user, isAuthenticated, handleLogout } = useHeader();
 
   return (
     <header className="header">
@@ -22,6 +15,7 @@ export default function Header() {
 
         <nav className="header-nav">
           <NavLink to="/">Início</NavLink>
+          <NavLink to="/veiculos">Veículos</NavLink>
           <Link to="/#sobre">Sobre nós</Link>
         </nav>
 

@@ -1,53 +1,12 @@
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { Link } from "react-router-dom";
 
-import Header from "../../components/Header/Header";
+import Header from "../../components/Header/Header.tsx";
 
-import { useAuth } from "../../contexts/AuthContext";
-
+import { useLogin } from "./Login.ts";
 import "./Login.css";
 
 export default function Login() {
-  const navigate = useNavigate();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const { login } = useAuth();
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    setError("");
-    setLoading(true);
-
-    try {
-      await login({
-        email,
-        senha: password,
-      });
-
-      navigate("/");
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        if (err.response?.status === 401) {
-          setError("E-mail ou senha incorretos.");
-        } else if (!err.response) {
-          setError("Não foi possível conectar ao servidor.");
-        } else {
-          setError("Erro ao realizar login.");
-        }
-      } else {
-        setError("Ocorreu um erro inesperado.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
+  const { email, setEmail, password, setPassword, error, loading, handleSubmit } = useLogin();
 
   return (
     <>
