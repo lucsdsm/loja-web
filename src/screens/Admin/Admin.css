@@ -30,6 +30,59 @@
   background: #fff;
 }
 
+.admin-agenda {
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.admin-agendamento-form {
+  position: sticky;
+  top: 20px;
+}
+
+.admin-agendamento-form small {
+  color: #666;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.admin-agenda-lista {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-agendamento {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.admin-agendamento div {
+  display: grid;
+  gap: 3px;
+}
+
+.admin-agendamento span {
+  color: #666;
+  font-size: 13px;
+}
+
+.admin-agendamento button {
+  padding: 8px 12px;
+  border: 1px solid #d7aaaa;
+  border-radius: 8px;
+  background: #fff;
+  color: #9d2929;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .admin-abas button {
   padding: 9px 14px;
   border: 0;
@@ -74,7 +127,7 @@
 
 .admin-item {
   padding: clamp(16px, 3vw, 24px);
-  border: 1px solid #e3e3e3;
+  border: 0px solid #e3e3e3;
   border-radius: 14px;
   background: #fff;
 }
@@ -103,7 +156,7 @@
 
 .admin-form {
   padding: clamp(16px, 3vw, 26px);
-  border: 1px solid #e8e8e8;
+  border: 0px solid #e8e8e8;
   border-radius: 14px;
   background: #fff;
 }
@@ -161,7 +214,7 @@
   grid-column: 1 / -1;
   justify-self: start;
   padding: 11px 18px;
-  border: 1px solid #242424;
+  border: 0px solid #242424;
   border-radius: 9px;
   background: #242424;
   color: white;
@@ -182,7 +235,7 @@
 
 .admin-acoes button {
   padding: 10px 15px;
-  border: 1px solid #242424;
+  border: 0px solid #242424;
   border-radius: 8px;
   background: #242424;
   color: #fff;
@@ -204,7 +257,7 @@
 .admin-carregando,
 .admin-vazio {
   padding: 24px;
-  border: 1px solid #e8e8e8;
+  border: 0px solid #e8e8e8;
   border-radius: 12px;
   background: #fff;
   color: #666;
@@ -239,6 +292,27 @@
   }
 
   .admin-item > fieldset:not(.admin-campos-veiculo) {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-abas {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .admin-abas button {
+    flex: 0 0 auto;
+  }
+
+  .admin-agenda {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-agendamento-form {
+    position: static;
+  }
+
+  .admin-agendamento {
     grid-template-columns: 1fr;
   }
 }

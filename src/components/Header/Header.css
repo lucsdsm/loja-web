@@ -41,7 +41,7 @@
 .header-login {
   padding: 11px 22px;
   background: #242424;
-  border: 1px solid #242424;
+  border: 0px solid #242424;
   border-radius: 9px;
   color: #ffffff;
   font-size: 14px;
@@ -107,7 +107,7 @@
   background: #f7f7f7;
   color: #444444;
 
-  border: 1px solid #e8e8e8;
+  border: 0px solid #e8e8e8;
   border-radius: 9px;
 
   font-size: 13px;

@@ -1,6 +1,6 @@
 .veiculo-card {
-  background: #fff;
-  border: 1px solid #e8e8e8;
+  background: transparent;
+  border: 0px solid #e8e8e8;
   border-radius: 14px;
 }
 

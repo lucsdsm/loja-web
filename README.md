@@ -29,9 +29,17 @@ Abra `http://localhost:5173`. Se alterar o `.env`, reinicie o Vite.
 - `/veiculos` — catálogo paginado
 - `/veiculos/:id` — ficha do veículo e galeria de fotos
 - `/login` — entrada na conta
-- `/admin` — cadastro de usuários e veículos, restrito ao perfil `ADMIN`
+- `/admin` — gerenciamento de usuários, veículos e test-drives, restrito ao perfil `ADMIN`
 
 O cadastro de veículos exige pelo menos uma foto JPEG ou PNG. A primeira foto enviada é usada como capa no catálogo.
+
+## Agendamento de test-drive
+
+O painel administrativo possui a aba **Test-drives**. Nela, o administrador seleciona um cliente ativo, um veículo disponível, a data e um dos horários livres retornados pela API.
+
+Cada test-drive dura uma hora. Os horários começam a cada 30 minutos, de segunda a sábado, entre 9h e 17h. O painel também mostra a agenda da data selecionada e permite cancelar um agendamento.
+
+Depois de um cadastro ou cancelamento, a disponibilidade é consultada novamente. Caso outro pedido ocupe o horário antes da confirmação, a API rejeita o conflito e o frontend apresenta a mensagem recebida.
 
 ## Proteção de rotas
 
@@ -39,7 +47,7 @@ As páginas inicial, de login e do catálogo são públicas, incluindo os detalh
 
 Ao abrir `/admin` sem sessão, o React Router redireciona para `/login`. Quem entra com o perfil `CLIENTE` vê uma mensagem de acesso restrito. Os formulários e o link **Painel admin** aparecem para quem tem o perfil `ADMIN`.
 
-Nos cadastros, o Axios envia o JWT no cabeçalho `Authorization: Bearer <token>`. A API valida o token e exige o perfil `ADMIN` para cadastrar usuários e veículos, inclusive em chamadas diretas aos endpoints.
+Nos cadastros e agendamentos, o Axios envia o JWT no cabeçalho `Authorization: Bearer <token>`. A API valida o token e exige o perfil `ADMIN` para gerenciar usuários, veículos e test-drives, inclusive em chamadas diretas aos endpoints.
 
 ## Estrutura
 
@@ -50,6 +58,8 @@ Nos cadastros, o Axios envia o JWT no cabeçalho `Authorization: Bearer <token>`
 - `src/types` — tipos usados no frontend
 
 As telas e os componentes usam `.tsx` para a interface, `.ts` para a lógica e `.css` para os estilos.
+
+As chamadas relacionadas à agenda ficam em `src/services/testDriveService.ts`, e os contratos usados pelo painel ficam em `src/types/testDrive.ts`.
 
 ## Outros comandos
 

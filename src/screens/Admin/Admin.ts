@@ -3,8 +3,10 @@ import { isAxiosError } from "axios";
 import { useAuth } from "../../contexts/AuthContext.ts";
 import { adminService } from "../../services/adminService";
 import { veiculoService } from "../../services/veiculoService";
+import { testDriveService } from "../../services/testDriveService";
 import type { AtualizacaoUsuario, User } from "../../types/auth";
 import type { CadastroVeiculo, SituacaoVeiculo, Veiculo } from "../../types/veiculo";
+import type { AgendamentoTestDrive, NovoAgendamento } from "../../types/testDrive";
 
 type Mensagem = { tipo: "sucesso" | "erro"; texto: string; veiculoId?: number };
 
@@ -13,6 +15,11 @@ const limiteEnvioMB = 12;
 const bytesPorMB = 1024 * 1024;
 const limitesFotos = `Limite de ${limiteFotoMB} MB por foto e ${limiteEnvioMB} MB por envio.`;
 const ler = (dados: FormData, campo: string) => String(dados.get(campo) ?? "");
+const dataLocal = () => {
+  const agora = new Date();
+  const deslocamento = agora.getTimezoneOffset() * 60_000;
+  return new Date(agora.getTime() - deslocamento).toISOString().slice(0, 10);
+};
 
 function mensagemErro(erro: unknown) {
   if (isAxiosError(erro)) {
@@ -21,7 +28,7 @@ function mensagemErro(erro: unknown) {
       case 401: return "Sua sessão expirou. Entre novamente.";
       case 403: return "Sua conta não tem permissão para realizar esta ação.";
       case 404: return "O registro não foi encontrado.";
-      case 409: return "Já existe um usuário com este e-mail.";
+      case 409: return erro.response.data?.detail ?? "Há um conflito com os dados informados.";
       case 413: return `As fotos excedem o tamanho permitido. ${limitesFotos}`;
     }
   }
@@ -81,6 +88,11 @@ export function useAdmin() {
   const [carregando, setCarregando] = useState(false);
   const [processando, setProcessando] = useState<string>();
   const [mensagemGestao, setMensagemGestao] = useState<Mensagem>();
+  const [agendamentos, setAgendamentos] = useState<AgendamentoTestDrive[]>([]);
+  const [dataAgenda, setDataAgenda] = useState(dataLocal);
+  const [horarios, setHorarios] = useState<string[]>([]);
+  const [mensagemAgenda, setMensagemAgenda] = useState<Mensagem>();
+  const [agendando, setAgendando] = useState(false);
   const [versao, setVersao] = useState(0);
   const atualizarListas = () => setVersao((atual) => atual + 1);
 
@@ -88,11 +100,16 @@ export function useAdmin() {
     if (!isAdmin) return;
     const controller = new AbortController();
     setCarregando(true);
-    Promise.all([adminService.listarUsuarios(), veiculoService.listarTodos(controller.signal)])
-      .then(([listaUsuarios, listaVeiculos]) => {
+    Promise.all([
+      adminService.listarUsuarios(),
+      veiculoService.listarTodos(controller.signal),
+      testDriveService.listar(dataAgenda, controller.signal),
+    ])
+      .then(([listaUsuarios, listaVeiculos, listaAgendamentos]) => {
         if (!controller.signal.aborted) {
           setUsuarios(listaUsuarios);
           setVeiculos(listaVeiculos);
+          setAgendamentos(listaAgendamentos);
         }
       })
       .catch((erro) => {
@@ -102,7 +119,45 @@ export function useAdmin() {
         if (!controller.signal.aborted) setCarregando(false);
       });
     return () => controller.abort();
-  }, [isAdmin, versao]);
+  }, [isAdmin, versao, dataAgenda]);
+
+  async function consultarHorarios(veiculoId: number, data: string, signal?: AbortSignal) {
+    if (!veiculoId || !data) {
+      setHorarios([]);
+      return;
+    }
+    try {
+      setHorarios(await testDriveService.consultarDisponibilidade(veiculoId, data, signal));
+    } catch (erro) {
+      if (!signal?.aborted) setMensagemAgenda({ tipo: "erro", texto: mensagemErro(erro) });
+    }
+  }
+
+  async function agendarTestDrive(dados: NovoAgendamento) {
+    setAgendando(true);
+    setMensagemAgenda(undefined);
+    try {
+      await testDriveService.agendar(dados);
+      setMensagemAgenda({ tipo: "sucesso", texto: "Test-drive agendado." });
+      atualizarListas();
+    } catch (erro) {
+      setMensagemAgenda({ tipo: "erro", texto: mensagemErro(erro) });
+      await consultarHorarios(dados.veiculoId, dados.inicio.slice(0, 10));
+    } finally {
+      setAgendando(false);
+    }
+  }
+
+  async function cancelarTestDrive(id: number) {
+    setMensagemAgenda(undefined);
+    try {
+      await testDriveService.cancelar(id);
+      setMensagemAgenda({ tipo: "sucesso", texto: "Agendamento cancelado." });
+      atualizarListas();
+    } catch (erro) {
+      setMensagemAgenda({ tipo: "erro", texto: mensagemErro(erro) });
+    }
+  }
 
   const usuario = useCadastro(async (dados) => {
     const senha = ler(dados, "senha");
@@ -158,6 +213,8 @@ export function useAdmin() {
     user, isAuthenticated, isAdmin, usuarios, veiculos, carregando, processando,
     mensagemGestao, anoMaximo: new Date().getFullYear() + 1, limitesFotos,
     usuario, veiculo, atualizarUsuario, excluirUsuario, atualizarVeiculo, excluirVeiculo,
+    agendamentos, dataAgenda, setDataAgenda, horarios, consultarHorarios,
+    mensagemAgenda, agendando, agendarTestDrive, cancelarTestDrive, dataMinima: dataLocal(),
   };
 }
 

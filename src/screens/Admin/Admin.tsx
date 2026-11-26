@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
 import Header from "../../components/Header/Header.tsx";
 import Footer from "../../components/Footer/Footer.tsx";
@@ -63,7 +63,7 @@ function EditarUsuario({ usuario, usuarioLogado, processando, salvar, excluir }:
       <fieldset disabled={processando}>
         <label>Nome<input name="nome" defaultValue={usuario.nome} maxLength={120} required /></label>
         <label>E-mail<input name="email" type="email" defaultValue={usuario.email} maxLength={254} required /></label>
-        <label>Nova senha<input name="senha" type="password" minLength={8} maxLength={72} placeholder="Manter a senha atual" autoComplete="new-password" /></label>
+        <label>Nova senha<input name="senha" type="password" minLength={7} maxLength={72} placeholder="Manter a senha atual" autoComplete="new-password" /></label>
         <label>Perfil
           <select name="perfil" defaultValue={usuario.perfil} disabled={propriaConta}>
             <option value="CLIENTE">Cliente</option><option value="ADMIN">Administrador</option>
@@ -116,9 +116,73 @@ function EditarVeiculo({ veiculo, anoMaximo, processando, salvar, excluir }: {
   );
 }
 
+function AgendaTestDrive({ painel }: { painel: ReturnType<typeof useAdmin> }) {
+  const veiculosDisponiveis = painel.veiculos.filter((veiculo) => veiculo.situacao === "DISPONIVEL");
+  const clientes = painel.usuarios.filter((usuario) => usuario.ativo && usuario.perfil === "CLIENTE");
+  const [veiculoId, setVeiculoId] = useState(0);
+
+  useEffect(() => {
+    if (!veiculoId && veiculosDisponiveis.length) setVeiculoId(veiculosDisponiveis[0].id);
+  }, [veiculoId, veiculosDisponiveis]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    painel.consultarHorarios(veiculoId, painel.dataAgenda, controller.signal);
+    return () => controller.abort();
+  }, [veiculoId, painel.dataAgenda, painel.agendamentos]);
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const dados = new FormData(evento.currentTarget);
+    painel.agendarTestDrive({
+      usuarioId: Number(dados.get("usuarioId")),
+      veiculoId: Number(dados.get("veiculoId")),
+      inicio: `${painel.dataAgenda}T${dados.get("horario")}:00`,
+    });
+  }
+
+  const hora = (valor: string) => valor.slice(11, 16);
+
+  return <section className="admin-agenda">
+    <form className="admin-form admin-agendamento-form" onSubmit={enviar}>
+      <h2>Agendar test-drive</h2>
+      <fieldset disabled={painel.agendando}>
+        <label>Cliente<select name="usuarioId" required>
+          <option value="">Selecione</option>
+          {clientes.map((usuario) => <option key={usuario.id} value={usuario.id}>{usuario.nome} — {usuario.email}</option>)}
+        </select></label>
+        <label>Veículo<select name="veiculoId" value={veiculoId || ""} onChange={(evento) => setVeiculoId(Number(evento.target.value))} required>
+          <option value="">Selecione</option>
+          {veiculosDisponiveis.map((veiculo) => <option key={veiculo.id} value={veiculo.id}>{veiculo.marca} {veiculo.modelo}</option>)}
+        </select></label>
+        <label>Data<input type="date" value={painel.dataAgenda} min={painel.dataMinima} onChange={(evento) => painel.setDataAgenda(evento.target.value)} required /></label>
+        <label>Horário<select name="horario" required disabled={!painel.horarios.length}>
+          <option value="">{painel.horarios.length ? "Selecione" : "Nenhum horário livre"}</option>
+          {painel.horarios.map((horario) => <option key={horario} value={horario.slice(0, 5)}>{horario.slice(0, 5)}</option>)}
+        </select></label>
+        <small>Os horários duram 1 hora e são oferecidos de segunda a sábado, das 9h às 17h.</small>
+        <button type="submit" disabled={!painel.horarios.length}>{painel.agendando ? "Agendando…" : "Agendar test-drive"}</button>
+      </fieldset>
+      <Mensagem mensagem={painel.mensagemAgenda} />
+    </form>
+
+    <div className="admin-agenda-lista">
+      <div className="admin-lista-cabecalho"><h2>Agenda de {painel.dataAgenda.split("-").reverse().join("/")}</h2><span>{painel.agendamentos.length} agendados</span></div>
+      {painel.agendamentos.map((agendamento) => <article className="admin-agendamento" key={agendamento.id}>
+        <div><strong>{hora(agendamento.inicio)}–{hora(agendamento.fim)}</strong><span>{agendamento.veiculo}</span></div>
+        <div><span>Cliente</span><strong>{agendamento.usuario}</strong></div>
+        <button type="button" className="perigo" onClick={() => {
+          if (window.confirm(`Cancelar o test-drive de ${agendamento.usuario}?`)) painel.cancelarTestDrive(agendamento.id);
+        }}>Cancelar</button>
+      </article>)}
+      {!painel.agendamentos.length && <p className="admin-vazio">Nenhum test-drive agendado nesta data.</p>}
+    </div>
+  </section>;
+}
+
 export default function Admin() {
   const painel = useAdmin();
-  const [secao, setSecao] = useState<"gestao" | "cadastro">("gestao");
+  const [secao, setSecao] = useState<"gestao" | "cadastro" | "test-drive">("gestao");
   if (!painel.isAuthenticated) return <Navigate to="/login" replace />;
 
   return (
@@ -128,6 +192,7 @@ export default function Admin() {
         <nav className="admin-abas" aria-label="Seções do painel">
           <button className={secao === "gestao" ? "ativa" : ""} onClick={() => setSecao("gestao")}>Gerenciar cadastros</button>
           <button className={secao === "cadastro" ? "ativa" : ""} onClick={() => setSecao("cadastro")}>Novos cadastros</button>
+          <button className={secao === "test-drive" ? "ativa" : ""} onClick={() => setSecao("test-drive")}>Test-drives</button>
         </nav>
 
         {secao === "gestao" ? <section className="admin-gestao">
@@ -143,12 +208,12 @@ export default function Admin() {
               {!painel.veiculos.length && <p className="admin-vazio">Nenhum veículo cadastrado.</p>}
             </div>
           </>}
-        </section> : <div className="admin-grid">
+        </section> : secao === "cadastro" ? <div className="admin-grid">
           <form className="admin-form" onSubmit={painel.usuario.enviar}>
             <h2>Adicionar usuário</h2><fieldset disabled={painel.usuario.enviando}>
               <label>Nome<input name="nome" maxLength={120} required /></label>
               <label>E-mail<input name="email" type="email" maxLength={254} required /></label>
-              <label>Senha<input name="senha" type="password" minLength={8} maxLength={72} autoComplete="new-password" required /></label>
+              <label>Senha<input name="senha" type="password" minLength={7} maxLength={72} autoComplete="new-password" required /></label>
               <button type="submit">{painel.usuario.enviando ? "Cadastrando…" : "Cadastrar usuário"}</button>
             </fieldset><Mensagem mensagem={painel.usuario.mensagem} />
           </form>
@@ -159,7 +224,7 @@ export default function Admin() {
               <button type="submit">{painel.veiculo.enviando ? "Cadastrando…" : "Cadastrar veículo"}</button>
             </fieldset><Mensagem mensagem={painel.veiculo.mensagem} />
           </form>
-        </div>}
+        </div> : <AgendaTestDrive painel={painel} />}
       </> : <div className="admin-form"><p role="alert">Esta página é restrita a administradores.</p></div>}
     </div></main><Footer /></>
   );

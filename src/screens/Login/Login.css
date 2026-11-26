@@ -12,7 +12,7 @@
   width: 100%;
   max-width: 450px;
   padding: 48px 40px;
-  border: 1px solid #eeeeee;
+  border: 0px solid #eeeeee;
   border-radius: 16px;
 }
 
@@ -63,7 +63,7 @@
   width: 100%;
   padding: 14px 15px;
   background: #fafafa;
-  border: 1px solid #e5e5e5;
+  border: 0px solid #e5e5e5;
   border-radius: 9px;
   outline: none;
   font-size: 14px;
