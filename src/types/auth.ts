@@ -8,10 +8,19 @@ export interface User {
   nome: string;
   email: string;
   perfil: "CLIENTE" | "ADMIN";
+  ativo: boolean;
 }
 
 export interface CadastroUsuario extends LoginRequest {
   nome: string;
+}
+
+export interface AtualizacaoUsuario {
+  nome: string;
+  email: string;
+  senha: string | null;
+  perfil: User["perfil"];
+  ativo: boolean;
 }
 
 export interface LoginResponse {

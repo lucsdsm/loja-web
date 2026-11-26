@@ -19,6 +19,88 @@
   gap: 20px;
 }
 
+.admin-abas {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 5px;
+  width: fit-content;
+  border: 1px solid #dedede;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.admin-abas button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #555;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-abas button.ativa {
+  background: #242424;
+  color: #fff;
+}
+
+.admin-gestao {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-lista-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.admin-lista-cabecalho h2 {
+  font-size: 24px;
+}
+
+.admin-lista-cabecalho span {
+  color: #666;
+  font-size: 14px;
+}
+
+.admin-lista {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-item {
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #e3e3e3;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-item-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-item-titulo h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.admin-item-titulo :is(span, a) {
+  color: #666;
+  font-size: 13px;
+}
+
+.admin-item-titulo a {
+  text-decoration: underline;
+}
+
 .admin-form {
   padding: clamp(16px, 3vw, 26px);
   border: 1px solid #e8e8e8;
@@ -32,7 +114,8 @@
   font-weight: 600;
 }
 
-.admin-form fieldset {
+.admin-form fieldset,
+.admin-item fieldset {
   display: grid;
   gap: 14px;
   min-width: 0;
@@ -47,7 +130,8 @@
   grid-column: 1 / -1;
 }
 
-.admin-form label {
+.admin-form label,
+.admin-item label {
   display: grid;
   gap: 6px;
   color: #444;
@@ -55,7 +139,8 @@
   font-weight: 600;
 }
 
-.admin-form :is(input, select, textarea) {
+.admin-form :is(input, select, textarea),
+.admin-item :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
   padding: 10px;
@@ -67,7 +152,8 @@
   font-weight: 400;
 }
 
-.admin-form textarea {
+.admin-form textarea,
+.admin-item textarea {
   resize: vertical;
 }
 
@@ -81,6 +167,48 @@
   color: white;
   font-size: 14px;
   font-weight: 600;
+}
+
+.admin-item > fieldset:not(.admin-campos-veiculo) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
+.admin-acoes button {
+  padding: 10px 15px;
+  border: 1px solid #242424;
+  border-radius: 8px;
+  background: #242424;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-acoes button.perigo {
+  border-color: #d7aaaa;
+  background: #fff;
+  color: #9d2929;
+}
+
+.admin-acoes button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-carregando,
+.admin-vazio {
+  padding: 24px;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #666;
+  text-align: center;
 }
 
 .admin-form button:disabled {
@@ -107,6 +235,10 @@
 
 @media (max-width: 760px) {
   .admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-item > fieldset:not(.admin-campos-veiculo) {
     grid-template-columns: 1fr;
   }
 }

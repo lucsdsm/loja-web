@@ -24,6 +24,34 @@ export const veiculoService = {
     return data;
   },
 
+  async listarTodos(signal?: AbortSignal) {
+    const primeira = await api.get<PaginaVeiculos>("/veiculos", {
+      params: { pagina: 0, tamanho: 100 },
+      headers,
+      signal,
+    });
+    const paginas = Array.from(
+      { length: Math.max(0, primeira.data.totalPages - 1) },
+      (_, indice) => api.get<PaginaVeiculos>("/veiculos", {
+        params: { pagina: indice + 1, tamanho: 100 },
+        headers,
+        signal,
+      }),
+    );
+    const restantes = await Promise.all(paginas);
+    return [primeira.data, ...restantes.map(({ data }) => data)]
+      .flatMap((pagina) => pagina.content);
+  },
+
+  async atualizar(id: number, dados: CadastroVeiculo) {
+    const { data } = await api.put<Veiculo>(`/veiculos/${id}`, dados);
+    return data;
+  },
+
+  async excluir(id: number) {
+    await api.delete(`/veiculos/${id}`);
+  },
+
   async consultar(id: string, signal: AbortSignal) {
     const { data } = await api.get<Veiculo>(`/veiculos/${id}`, { headers, signal });
     return data;
@@ -37,6 +65,7 @@ export const veiculoService = {
     return data;
   },
 
+  /** Resolve a URL da foto usando a origem configurada para a API. */
   urlFoto(foto: FotografiaVeiculo) {
     const base = new URL(api.defaults.baseURL ?? "/", window.location.origin);
     return new URL(foto.url, base).href;

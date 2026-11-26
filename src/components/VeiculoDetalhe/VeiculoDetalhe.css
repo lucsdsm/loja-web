@@ -41,23 +41,38 @@
 .veiculo-detalhe-grid {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: start;
+  align-items: stretch;
   gap: 20px;
 }
 
+.veiculo-detalhe-grid > section {
+  position: relative;
+  min-height: 0;
+}
+
 .veiculo-foto-detalhe {
+  height: 100%;
+  aspect-ratio: auto;
   border-radius: 14px;
 }
 
 .veiculo-foto-detalhe img {
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .veiculo-miniaturas {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  padding: 6px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 88%);
 }
 
 .veiculo-miniaturas button {
@@ -119,5 +134,19 @@
 @media (max-width: 760px) {
   .veiculo-detalhe-grid {
     grid-template-columns: 1fr;
+  }
+
+  .veiculo-foto-detalhe {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .veiculo-miniaturas {
+    position: static;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    margin-top: 10px;
+    background: transparent;
   }
 }
