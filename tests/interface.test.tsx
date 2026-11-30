@@ -1,0 +1,99 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import ListagemVeiculos from '../src/screens/ListagemVeiculos/ListagemVeiculos.tsx';
+import Login from '../src/screens/Login/Login.tsx';
+import Admin from '../src/screens/Admin/Admin.tsx';
+import { veiculoService } from '../src/services/veiculoService';
+import { adminService } from '../src/services/adminService';
+import { testDriveService } from '../src/services/testDriveService';
+import { useAuth } from '../src/contexts/AuthContext.ts';
+
+vi.mock('../src/components/Header/Header.tsx', () => ({ default: () => null }));
+vi.mock('../src/components/Footer/Footer.tsx', () => ({ default: () => null }));
+vi.mock('../src/components/VeiculoCartao/VeiculoCartao.tsx', () => ({
+  default: ({ veiculo }: { veiculo: { marca: string; modelo: string } }) =>
+    <article>{veiculo.marca} {veiculo.modelo}</article>,
+}));
+vi.mock('../src/contexts/AuthContext.ts', () => ({ useAuth: vi.fn() }));
+vi.mock('../src/services/veiculoService', () => ({
+  veiculoService: { listar: vi.fn(), listarTodos: vi.fn(), cadastrar: vi.fn() },
+}));
+vi.mock('../src/services/adminService', () => ({ adminService: { listarUsuarios: vi.fn() } }));
+vi.mock('../src/services/testDriveService', () => ({
+  testDriveService: { listar: vi.fn(), consultarDisponibilidade: vi.fn(), agendar: vi.fn() },
+}));
+
+const carro = {
+  id: 2, marca: 'Toyota', modelo: 'Corolla', anoFabricacao: 2023, anoModelo: 2024,
+  cor: 'Preto', quilometragem: 1000, combustivel: 'Flex', transmissao: 'Automática',
+  preco: 85000, descricao: 'Sedan', situacao: 'DISPONIVEL' as const, criadoEm: '', atualizadoEm: '',
+};
+const cliente = { id: 3, nome: 'Maria', email: 'maria@teste.com', perfil: 'CLIENTE' as const, ativo: true };
+const login = vi.fn();
+
+function abrir(componente: React.ReactNode) {
+  return render(<MemoryRouter>{componente}</MemoryRouter>);
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal('scrollTo', vi.fn());
+  vi.mocked(useAuth).mockReturnValue({ user: { ...cliente, perfil: 'ADMIN' }, isAuthenticated: true, login } as ReturnType<typeof useAuth>);
+  vi.mocked(adminService.listarUsuarios).mockResolvedValue([cliente]);
+  vi.mocked(veiculoService.listarTodos).mockResolvedValue([carro]);
+  vi.mocked(testDriveService.listar).mockResolvedValue([]);
+  vi.mocked(testDriveService.consultarDisponibilidade).mockResolvedValue(['10:00:00']);
+  vi.mocked(testDriveService.agendar).mockResolvedValue({} as Awaited<ReturnType<typeof testDriveService.agendar>>);
+});
+
+describe('catálogo', () => {
+  it('renderiza os veículos recebidos do serviço', async () => {
+    vi.mocked(veiculoService.listar).mockResolvedValue({ content: [carro], number: 0, totalPages: 1, totalElements: 1 });
+    abrir(<ListagemVeiculos />);
+    expect(await screen.findByText('Toyota Corolla')).toBeInTheDocument();
+    expect(screen.getByText('1 veículo')).toBeInTheDocument();
+    expect(veiculoService.listar).toHaveBeenCalledWith(0, expect.any(AbortSignal));
+  });
+});
+
+describe('login', () => {
+  it('impede o envio com campos obrigatórios vazios', async () => {
+    const user = userEvent.setup();
+    abrir(<Login />);
+    await user.click(screen.getByRole('button', { name: /entrar na minha conta/i }));
+    expect(screen.getByLabelText('E-mail')).toBeInvalid();
+    expect(screen.getByLabelText('Senha')).toBeInvalid();
+    expect(login).not.toHaveBeenCalled();
+  });
+});
+
+describe('painel administrativo', () => {
+  it('exige os dados e a fotografia para cadastrar um veículo', async () => {
+    const user = userEvent.setup();
+    abrir(<Admin />);
+    await user.click(screen.getByRole('button', { name: 'Novos cadastros' }));
+    const form = screen.getByRole('heading', { name: 'Adicionar veículo' }).closest('form')!;
+    await user.click(within(form).getByRole('button', { name: 'Cadastrar veículo' }));
+    expect(within(form).getByLabelText('Marca')).toBeInvalid();
+    expect(within(form).getByLabelText(/Fotos do veículo/)).toBeInvalid();
+    expect(veiculoService.cadastrar).not.toHaveBeenCalled();
+  });
+
+  it('envia cliente, veículo e horário selecionados no agendamento', async () => {
+    const user = userEvent.setup();
+    abrir(<Admin />);
+    await screen.findByText('Maria');
+    await user.click(screen.getByRole('button', { name: 'Test-drives' }));
+    await screen.findByRole('option', { name: '10:00' });
+    await user.selectOptions(screen.getByLabelText('Cliente'), '3');
+    await user.selectOptions(screen.getByLabelText('Horário'), '10:00');
+    const data = (screen.getByLabelText('Data') as HTMLInputElement).value;
+    await user.click(screen.getByRole('button', { name: 'Agendar test-drive' }));
+    await waitFor(() => expect(testDriveService.agendar).toHaveBeenCalledWith({
+      usuarioId: 3, veiculoId: 2, inicio: `${data}T10:00:00`,
+    }));
+    expect(await screen.findByText('Test-drive agendado.')).toBeInTheDocument();
+  });
+});

@@ -66,3 +66,27 @@ As chamadas relacionadas à agenda ficam em `src/services/testDriveService.ts`, 
 - `npm run lint` — verifica o código com ESLint
 - `npm run build` — gera a versão de produção em `dist/`
 - `npm run preview` — abre a versão de produção localmente após o build
+
+
+## Testes automatizados
+
+Os testes usam Vitest, Testing Library e jsdom. Com as dependências instaladas,
+execute na raiz do frontend:
+
+```sh
+npm test
+```
+
+Para manter os testes em execução durante o desenvolvimento, use
+`npm run test:watch`. A API e o banco não precisam estar em execução: as
+respostas dos serviços são simuladas nos testes de interface.
+
+Os cenários cobertos são:
+
+- Renderização dos veículos recebidos na listagem do catálogo.
+- Bloqueio do login quando os campos obrigatórios estão vazios.
+- Validação dos campos obrigatórios e da fotografia no cadastro de veí­culo.
+- Envio do cliente, veí­culo e horário selecionados no formulário de test-drive.
+- Consulta de veí­culos com paginação e tratamento de falha de rede no serviço.
+
+Os testes ficam na pasta `tests/`.
