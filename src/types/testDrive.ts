@@ -6,10 +6,11 @@ export interface AgendamentoTestDrive {
   veiculo: string;
   inicio: string;
   fim: string;
+  criadoEm: string;
 }
 
 export interface NovoAgendamento {
-  usuarioId: number;
+  usuarioId?: number;
   veiculoId: number;
   inicio: string;
 }

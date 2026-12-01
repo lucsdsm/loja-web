@@ -160,7 +160,7 @@ function AgendaTestDrive({ painel }: { painel: ReturnType<typeof useAdmin> }) {
           <option value="">{painel.horarios.length ? "Selecione" : "Nenhum horário livre"}</option>
           {painel.horarios.map((horario) => <option key={horario} value={horario.slice(0, 5)}>{horario.slice(0, 5)}</option>)}
         </select></label>
-        <small>Os horários duram 1 hora e são oferecidos de segunda a sábado, das 9h às 17h.</small>
+        <small>Os horários duram 30 minutos e são oferecidos de segunda a sábado, das 9h às 17h.</small>
         <button type="submit" disabled={!painel.horarios.length}>{painel.agendando ? "Agendando…" : "Agendar test-drive"}</button>
       </fieldset>
       <Mensagem mensagem={painel.mensagemAgenda} />

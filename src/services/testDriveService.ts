@@ -16,6 +16,11 @@ export const testDriveService = {
     return resposta.data;
   },
 
+  async meus(signal?: AbortSignal) {
+    const resposta = await api.get<AgendamentoTestDrive[]>("/test-drives/meus", { signal });
+    return resposta.data;
+  },
+
   async agendar(dados: NovoAgendamento) {
     const resposta = await api.post<AgendamentoTestDrive>("/test-drives", dados);
     return resposta.data;

@@ -1,3 +1,4 @@
+import AgendarTestDrive from "./AgendarTestDrive.tsx";
 import FotoVeiculo from "../FotoVeiculo/FotoVeiculo.tsx";
 import type { Veiculo } from "../../types/veiculo";
 import { useGaleria } from "./VeiculoDetalhe.ts";
@@ -74,6 +75,7 @@ export default function VeiculoDetalhe({ id, veiculo }: { id: string; veiculo: V
           </dl>
         </div>
       </div>
+      <AgendarTestDrive veiculo={veiculo} />
       <section className="veiculo-descricao">
         <h2>Sobre o veículo</h2>
         <p>{veiculo.descricao}</p>

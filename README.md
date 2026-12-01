@@ -35,9 +35,9 @@ O cadastro de veículos exige pelo menos uma foto JPEG ou PNG. A primeira foto e
 
 ## Agendamento de test-drive
 
-O painel administrativo possui a aba **Test-drives**. Nela, o administrador seleciona um cliente ativo, um veículo disponível, a data e um dos horários livres retornados pela API.
+Clientes autenticados podem agendar test-drives na página de detalhes de um veículo, consultar seus agendamentos e cancelar os futuros. O painel administrativo possui a aba **Test-drives**. Nela, o administrador seleciona um cliente ativo, um veículo disponível, a data e um dos horários livres retornados pela API.
 
-Cada test-drive dura uma hora. Os horários começam a cada 30 minutos, de segunda a sábado, entre 9h e 17h. O painel também mostra a agenda da data selecionada e permite cancelar um agendamento.
+Cada test-drive dura 30 minutos. Os horários começam a cada 30 minutos, de segunda a sábado, das 9h às 16h30, com término até 17h. O painel também mostra a agenda da data selecionada e permite cancelar um agendamento.
 
 Depois de um cadastro ou cancelamento, a disponibilidade é consultada novamente. Caso outro pedido ocupe o horário antes da confirmação, a API rejeita o conflito e o frontend apresenta a mensagem recebida.
 
@@ -47,7 +47,7 @@ As páginas inicial, de login e do catálogo são públicas, incluindo os detalh
 
 Ao abrir `/admin` sem sessão, o React Router redireciona para `/login`. Quem entra com o perfil `CLIENTE` vê uma mensagem de acesso restrito. Os formulários e o link **Painel admin** aparecem para quem tem o perfil `ADMIN`.
 
-Nos cadastros e agendamentos, o Axios envia o JWT no cabeçalho `Authorization: Bearer <token>`. A API valida o token e exige o perfil `ADMIN` para gerenciar usuários, veículos e test-drives, inclusive em chamadas diretas aos endpoints.
+Nos cadastros e agendamentos, o Axios envia o JWT no cabeçalho `Authorization: Bearer <token>`. A API valida o token e exige o perfil `ADMIN` para gerenciar usuários e veículos. Clientes podem gerenciar seus próprios test-drives.
 
 ## Estrutura
 
