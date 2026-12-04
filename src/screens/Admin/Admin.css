@@ -53,9 +53,43 @@
   gap: 12px;
 }
 
+.admin-agenda-filtro {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-agenda-filtro select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 400;
+}
+
+.admin-agenda :is(input, select):focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 2px;
+}
+
+.admin-agenda select:disabled {
+  background: #f4f4f3;
+  color: #777;
+  cursor: not-allowed;
+}
+
 .admin-agendamento {
   display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: center;
   gap: 18px;
   padding: 18px;
@@ -75,12 +109,18 @@
 
 .admin-agendamento button {
   padding: 8px 12px;
-  border: 1px solid #d7aaaa;
+  border: 1px solid #242424;
   border-radius: 8px;
-  background: #fff;
-  color: #9d2929;
+  background: #242424;
+  color: #fff;
   font-size: 13px;
   font-weight: 600;
+}
+
+.admin-agendamento button.perigo {
+  border-color: #d7aaaa;
+  background: #fff;
+  color: #9d2929;
 }
 
 .admin-abas button {

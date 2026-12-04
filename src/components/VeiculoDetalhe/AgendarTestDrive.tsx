@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext.ts';
 import { testDriveService } from '../../services/testDriveService';
 import type { AgendamentoTestDrive } from '../../types/testDrive';
 import type { Veiculo } from '../../types/veiculo';
+import './AgendarTestDrive.css';
 
 function hojeLocal() {
   const agora = new Date();
@@ -71,21 +72,23 @@ export default function AgendarTestDrive({ veiculo }: { veiculo: Veiculo }) {
   }
 
   if (!isAuthenticated) return <section><h2>Test-drive</h2><p><Link to="/login">Entre na sua conta</Link> para agendar.</p></section>;
-  return <section className="veiculo-descricao">
+  return <section className="veiculo-descricao test-drive">
     <h2>Agendar test-drive</h2>
     {veiculo.situacao === 'DISPONIVEL' ? <form onSubmit={enviar}>
       <p>Escolha uma data e um horário. Cada test-drive dura 30 minutos.</p>
-      <label>Data <input type="date" min={hojeLocal()} value={data} required onChange={(e) => { setData(e.target.value); setHorario(''); setHorarios([]); }} /></label>{' '}
-      <label>Horário <select value={horario} required onChange={(e) => setHorario(e.target.value)}>
-        <option value="">Selecione</option>
-        {horarios.map((h) => <option key={h} value={h.slice(0, 5)}>{h.slice(0, 5)}</option>)}
-      </select></label>{' '}
+      <div className="test-drive-campos">
+        <label>Data <input type="date" min={hojeLocal()} value={data} required onChange={(e) => { setData(e.target.value); setHorario(''); setHorarios([]); }} /></label>
+        <label>Horário <select value={horario} required onChange={(e) => setHorario(e.target.value)}>
+          <option value="">Selecione</option>
+          {horarios.map((h) => <option key={h} value={h.slice(0, 5)}>{h.slice(0, 5)}</option>)}
+        </select></label>
+      </div>
       <button className="veiculo-acao" disabled={enviando || !horarios.length}>Agendar test-drive</button>
     </form> : <p>Este veículo não está disponível para test-drive.</p>}
     {mensagem && <p role="status">{mensagem}</p>}
     {erro && <p role="alert">{erro}</p>}
     <h3>Meus agendamentos</h3>
-    {meus.length === 0 ? <p>Nenhum agendamento encontrado.</p> : <ul>{meus.map((item) =>
+    {meus.length === 0 ? <p>Nenhum agendamento encontrado.</p> : <ul className="test-drive-lista">{meus.map((item) =>
       <li key={item.id}>{item.veiculo} — {item.inicio.replace('T', ' ').slice(0, 16)} — {item.situacao === 'CONFIRMADO' ? 'Confirmado' : item.situacao === 'CANCELADO' ? 'Cancelado' : 'Realizado'}{' '}
         {item.situacao === 'CONFIRMADO' && new Date(item.inicio).getTime() > Date.now() && <button type="button" onClick={() => cancelar(item.id)}>Cancelar</button>}
       </li>)}</ul>}

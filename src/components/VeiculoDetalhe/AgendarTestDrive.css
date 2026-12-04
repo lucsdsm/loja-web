@@ -1,0 +1,82 @@
+.test-drive-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 560px;
+  margin-bottom: 18px;
+}
+
+.test-drive-campos label {
+  display: grid;
+  gap: 6px;
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.test-drive-campos :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 400;
+}
+
+.test-drive-campos :is(input, select):focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 2px;
+}
+
+.test-drive .veiculo-acao {
+  background: #242424;
+  color: #fff;
+}
+
+.test-drive .veiculo-acao:hover:not(:disabled) {
+  background: #444;
+}
+
+.test-drive .veiculo-acao:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.test-drive h3 {
+  margin-top: 28px;
+  font-size: 18px;
+}
+
+.test-drive-lista {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.test-drive-lista li {
+  padding: 12px 14px;
+  border: 1px solid #ededed;
+  border-radius: 9px;
+  color: #444;
+  line-height: 1.6;
+}
+
+.test-drive-lista button {
+  margin-left: 8px;
+  padding: 6px 10px;
+  border: 1px solid #d7aaaa;
+  border-radius: 8px;
+  background: #fff;
+  color: #9d2929;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .test-drive-campos { grid-template-columns: 1fr; }
+}

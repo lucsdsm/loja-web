@@ -174,7 +174,7 @@ function AgendaTestDrive({ painel }: { painel: ReturnType<typeof useAdmin> }) {
 
     <div className="admin-agenda-lista">
       <div className="admin-lista-cabecalho"><h2>Agenda de {painel.dataAgenda.split("-").reverse().join("/")}</h2><span>{painel.agendamentos.length} registros</span></div>
-      <label>Filtrar agenda por veículo <select value={painel.filtroVeiculo} onChange={(evento) => painel.setFiltroVeiculo(Number(evento.target.value))}>
+      <label className="admin-agenda-filtro">Filtrar agenda por veículo <select value={painel.filtroVeiculo} onChange={(evento) => painel.setFiltroVeiculo(Number(evento.target.value))}>
         <option value={0}>Todos os veículos</option>
         {painel.veiculos.map((veiculo) => <option key={veiculo.id} value={veiculo.id}>{veiculo.marca} {veiculo.modelo}</option>)}
       </select></label>
