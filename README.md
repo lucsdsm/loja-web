@@ -32,7 +32,7 @@ Abra `http://localhost:5173`. Se alterar o `.env`, reinicie o Vite.
 - `/cadastro` — criação de conta de cliente
 - `/admin` — gerenciamento de usuários, veículos e test-drives, restrito ao perfil `ADMIN`
 
-O cadastro de veículos exige pelo menos uma foto JPEG ou PNG. A primeira foto enviada é usada como capa no catálogo.
+O cadastro de veículos exige pelo menos uma foto JPEG, PNG ou WebP. A primeira foto enviada é usada como capa no catálogo.
 
 ## Agendamento de test-drive
 

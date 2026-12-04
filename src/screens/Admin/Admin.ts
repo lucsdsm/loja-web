@@ -175,7 +175,7 @@ export function useAdmin() {
       (arquivo): arquivo is File => arquivo instanceof File && arquivo.name !== "",
     );
     if (!fotos.length) return { tipo: "erro", texto: "Selecione pelo menos uma foto do veículo." };
-    if (fotos.some((foto) => !foto.size)) return { tipo: "erro", texto: "Selecione fotos JPEG ou PNG com conteúdo." };
+    if (fotos.some((foto) => !foto.size)) return { tipo: "erro", texto: "Selecione fotos JPEG, PNG ou WebP com conteúdo." };
     if (fotos.some((foto) => foto.size > limiteFotoMB * bytesPorMB)) {
       return { tipo: "erro", texto: `Cada foto pode ter até ${limiteFotoMB} MB.` };
     }

@@ -220,7 +220,7 @@ export default function Admin() {
           <form className="admin-form" onSubmit={painel.veiculo.enviar}>
             <h2>Adicionar veículo</h2><fieldset disabled={painel.veiculo.enviando} className="admin-campos-veiculo">
               <CamposVeiculo anoMaximo={painel.anoMaximo} />
-              <label className="admin-linha">Fotos do veículo<input name="fotos" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple required /><small>Selecione ao menos uma foto. A primeira será a principal. {painel.limitesFotos}</small></label>
+              <label className="admin-linha">Fotos do veículo<input name="fotos" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple required /><small>Selecione ao menos uma foto JPEG, PNG ou WebP. A primeira será a principal. {painel.limitesFotos}</small></label>
               <button type="submit">{painel.veiculo.enviando ? "Cadastrando…" : "Cadastrar veículo"}</button>
             </fieldset><Mensagem mensagem={painel.veiculo.mensagem} />
           </form>
