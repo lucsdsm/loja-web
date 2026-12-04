@@ -3,6 +3,14 @@ import type { CadastroVeiculo, FotografiaVeiculo, PaginaVeiculos, Veiculo } from
 
 const headers = { Authorization: false } as const;
 
+export type FiltrosVeiculos = {
+  busca?: string;
+  precoMin?: string;
+  precoMax?: string;
+  anoMin?: string;
+  anoMax?: string;
+};
+
 export const veiculoService = {
   async cadastrar(dados: CadastroVeiculo, fotos: File[]) {
     const formulario = new FormData();
@@ -15,9 +23,9 @@ export const veiculoService = {
     return data;
   },
 
-  async listar(pagina: number, signal: AbortSignal) {
+  async listar(pagina: number, signal: AbortSignal, filtros: FiltrosVeiculos = {}) {
     const { data } = await api.get<PaginaVeiculos>("/veiculos", {
-      params: { pagina, tamanho: 9 },
+      params: { pagina, tamanho: 9, ...filtros },
       headers,
       signal,
     });
@@ -25,16 +33,14 @@ export const veiculoService = {
   },
 
   async listarTodos(signal?: AbortSignal) {
-    const primeira = await api.get<PaginaVeiculos>("/veiculos", {
+    const primeira = await api.get<PaginaVeiculos>("/admin/veiculos", {
       params: { pagina: 0, tamanho: 100 },
-      headers,
       signal,
     });
     const paginas = Array.from(
       { length: Math.max(0, primeira.data.totalPages - 1) },
-      (_, indice) => api.get<PaginaVeiculos>("/veiculos", {
+      (_, indice) => api.get<PaginaVeiculos>("/admin/veiculos", {
         params: { pagina: indice + 1, tamanho: 100 },
-        headers,
         signal,
       }),
     );

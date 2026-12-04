@@ -54,7 +54,35 @@ describe('catálogo', () => {
     abrir(<ListagemVeiculos />);
     expect(await screen.findByText('Toyota Corolla')).toBeInTheDocument();
     expect(screen.getByText('1 veículo')).toBeInTheDocument();
-    expect(veiculoService.listar).toHaveBeenCalledWith(0, expect.any(AbortSignal));
+    expect(veiculoService.listar).toHaveBeenCalledWith(0, expect.any(AbortSignal), {});
+  });
+
+  it('aplica filtros, reinicia a página e permite limpá-los', async () => {
+    const user = userEvent.setup();
+    vi.mocked(veiculoService.listar).mockResolvedValue({ content: [carro], number: 0, totalPages: 2, totalElements: 10 });
+    render(<MemoryRouter initialEntries={['/veiculos?pagina=2']}><ListagemVeiculos /></MemoryRouter>);
+    await user.type(screen.getByLabelText('Marca ou modelo'), 'Corolla');
+    await user.type(screen.getByLabelText('Preço mínimo (R$)'), '50000');
+    await user.type(screen.getByLabelText('Ano-modelo máximo'), '2024');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    await waitFor(() => expect(veiculoService.listar).toHaveBeenLastCalledWith(0, expect.any(AbortSignal), {
+      busca: 'Corolla', precoMin: '50000', anoMax: '2024',
+    }));
+    expect(screen.getByRole('link', { name: 'Próxima' })).toHaveAttribute('href', expect.stringContaining('busca=Corolla'));
+    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    await waitFor(() => expect(veiculoService.listar).toHaveBeenLastCalledWith(0, expect.any(AbortSignal), {}));
+    expect(screen.getByLabelText('Marca ou modelo')).toHaveValue('');
+  });
+
+  it('não envia uma faixa invertida', async () => {
+    const user = userEvent.setup();
+    vi.mocked(veiculoService.listar).mockResolvedValue({ content: [], number: 0, totalPages: 0, totalElements: 0 });
+    abrir(<ListagemVeiculos />);
+    await user.type(screen.getByLabelText('Preço mínimo (R$)'), '90000');
+    await user.type(screen.getByLabelText('Preço máximo (R$)'), '50000');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('mínimo não pode ser maior');
+    expect(veiculoService.listar).toHaveBeenCalledTimes(1);
   });
 });
 

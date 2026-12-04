@@ -26,7 +26,7 @@ Abra `http://localhost:5173`. Se alterar o `.env`, reinicie o Vite.
 ## Telas
 
 - `/` — página inicial
-- `/veiculos` — catálogo paginado
+- `/veiculos` — catálogo paginado de veículos disponíveis, com busca por marca ou modelo e filtros de preço e ano-modelo
 - `/veiculos/:id` — ficha do veículo e galeria de fotos
 - `/login` — entrada na conta
 - `/admin` — gerenciamento de usuários, veículos e test-drives, restrito ao perfil `ADMIN`
