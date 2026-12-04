@@ -29,6 +29,7 @@ Abra `http://localhost:5173`. Se alterar o `.env`, reinicie o Vite.
 - `/veiculos` — catálogo paginado de veículos disponíveis, com busca por marca ou modelo e filtros de preço e ano-modelo
 - `/veiculos/:id` — ficha do veículo e galeria de fotos
 - `/login` — entrada na conta
+- `/cadastro` — criação de conta de cliente
 - `/admin` — gerenciamento de usuários, veículos e test-drives, restrito ao perfil `ADMIN`
 
 O cadastro de veículos exige pelo menos uma foto JPEG ou PNG. A primeira foto enviada é usada como capa no catálogo.

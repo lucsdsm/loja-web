@@ -108,10 +108,12 @@
   font-size: 13px;
 }
 
-.login-register span {
+.login-register a {
   color: #444444;
   font-weight: 600;
 }
+
+.form-success { color: #236b3b; line-height: 1.6; }
 
 .back-home {
   display: block;

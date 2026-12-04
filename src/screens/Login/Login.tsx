@@ -69,7 +69,7 @@ export default function Login() {
 
           <p className="login-register">
             Ainda não possui uma conta?{" "}
-            <span>Cadastro em breve</span>
+            <Link to="/cadastro">Crie sua conta</Link>
           </p>
 
           <Link to="/" className="back-home">

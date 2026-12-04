@@ -3,6 +3,7 @@ import type {
   LoginRequest,
   LoginResponse,
   User,
+  CadastroUsuario,
 } from "../types/auth";
 
 import {
@@ -14,6 +15,11 @@ import {
 const USER_KEY = "autoprime_user";
 
 export const authService = {
+  async cadastrar(dados: CadastroUsuario): Promise<User> {
+    const { data } = await api.post<User>("/auth/cadastro", dados);
+    return data;
+  },
+
   async login(credentials: LoginRequest): Promise<User> {
     const response = await api.post<LoginResponse>(
       "/auth/login",
