@@ -140,7 +140,95 @@
 
 .admin-gestao {
   display: grid;
-  gap: 18px;
+  gap: 32px;
+}
+
+.admin-cadastros {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-busca {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-busca input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 400;
+}
+
+.admin-busca input:focus-visible,
+.admin-registro summary:focus-visible,
+.admin-paginacao button:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 2px;
+}
+
+.admin-contagem {
+  color: #666;
+  font-size: 13px;
+}
+
+.admin-registro {
+  min-width: 0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-registro summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-registro summary::-webkit-details-marker { display: none; }
+.admin-registro summary:hover { background: #f4f4f3; }
+.admin-registro summary > div { display: grid; min-width: 0; gap: 4px; overflow-wrap: anywhere; }
+.admin-registro summary strong { font-size: 16px; }
+.admin-registro summary div span { color: #666; font-size: 13px; }
+.admin-registro-acao { flex: none; color: #444; font-size: 13px; font-weight: 600; }
+.admin-registro-acao::after { content: " +"; }
+.admin-registro[open] .admin-registro-acao::after { content: " −"; }
+.admin-registro[open] summary { border-bottom: 1px solid #ededed; border-radius: 14px 14px 0 0; }
+
+.admin-paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #555;
+  font-size: 14px;
+}
+
+.admin-paginacao button {
+  padding: 9px 14px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-weight: 600;
+}
+
+.admin-paginacao button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .admin-lista-cabecalho {

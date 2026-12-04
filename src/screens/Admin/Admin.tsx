@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate } from "react-router-dom";
 import Header from "../../components/Header/Header.tsx";
 import Footer from "../../components/Footer/Footer.tsx";
@@ -10,6 +10,45 @@ import "./Admin.css";
 function Mensagem({ mensagem }: { mensagem?: { tipo: "sucesso" | "erro"; texto: string } }) {
   if (!mensagem) return null;
   return <p className={`admin-mensagem ${mensagem.tipo}`} role={mensagem.tipo === "erro" ? "alert" : "status"}>{mensagem.texto}</p>;
+}
+
+const ITENS_POR_PAGINA = 8;
+const normalizar = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function ListaCadastros<T extends { id: number }>({ titulo, itens, pesquisar, resumo, renderizar }: {
+  titulo: string;
+  itens: T[];
+  pesquisar: (item: T) => string;
+  resumo: (item: T) => ReactNode;
+  renderizar: (item: T) => ReactNode;
+}) {
+  const [busca, setBusca] = useState("");
+  const [pagina, setPagina] = useState(1);
+  const termo = normalizar(busca.trim());
+  const filtrados = itens.filter((item) => normalizar(pesquisar(item)).includes(termo));
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / ITENS_POR_PAGINA));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const visiveis = filtrados.slice((paginaAtual - 1) * ITENS_POR_PAGINA, paginaAtual * ITENS_POR_PAGINA);
+
+  return <section className="admin-cadastros" aria-label={titulo}>
+    <div className="admin-lista-cabecalho"><h2>{titulo}</h2><span>{itens.length} cadastrados</span></div>
+    <label className="admin-busca">Buscar {titulo.toLowerCase()}
+      <input type="search" value={busca} onChange={(evento) => { setBusca(evento.target.value); setPagina(1); }}
+        placeholder={titulo === "Usuários" ? "Nome ou e-mail" : "Marca ou modelo"} />
+    </label>
+    <p className="admin-contagem" aria-live="polite">{filtrados.length} {filtrados.length === 1 ? "resultado" : "resultados"}</p>
+    {visiveis.length ? <div className="admin-lista">
+      {visiveis.map((item) => <details className="admin-registro" key={item.id}>
+        <summary>{resumo(item)}<span className="admin-registro-acao">Editar</span></summary>
+        {renderizar(item)}
+      </details>)}
+    </div> : <p className="admin-vazio">{itens.length ? "Nenhum registro encontrado para esta busca." : "Nenhum registro cadastrado."}</p>}
+    {totalPaginas > 1 && <nav className="admin-paginacao" aria-label={`Paginação de ${titulo.toLowerCase()}`}>
+      <button type="button" disabled={paginaAtual === 1} onClick={() => setPagina(paginaAtual - 1)}>Anterior</button>
+      <span>Página {paginaAtual} de {totalPaginas}</span>
+      <button type="button" disabled={paginaAtual === totalPaginas} onClick={() => setPagina(paginaAtual + 1)}>Próxima</button>
+    </nav>}
+  </section>;
 }
 
 function CamposVeiculo({ veiculo, anoMaximo }: { veiculo?: Veiculo; anoMaximo: number }) {
@@ -209,16 +248,15 @@ export default function Admin() {
 
         {secao === "gestao" ? <section className="admin-gestao">
           <Mensagem mensagem={painel.mensagemGestao} />
-          {painel.carregando ? <p className="admin-carregando" role="status">Carregando cadastros…</p> : <>
-            <div className="admin-lista-cabecalho"><h2>Usuários</h2><span>{painel.usuarios.length} cadastrados</span></div>
-            <div className="admin-lista">
-              {painel.usuarios.map((usuario) => <EditarUsuario key={usuario.id} usuario={usuario} usuarioLogado={painel.user} processando={painel.processando === `usuario-${usuario.id}`} salvar={painel.atualizarUsuario} excluir={painel.excluirUsuario} />)}
-            </div>
-            <div className="admin-lista-cabecalho"><h2>Veículos</h2><span>{painel.veiculos.length} cadastrados</span></div>
-            <div className="admin-lista">
-              {painel.veiculos.map((veiculo) => <EditarVeiculo key={veiculo.id} veiculo={veiculo} anoMaximo={painel.anoMaximo} processando={painel.processando === `veiculo-${veiculo.id}`} salvar={painel.atualizarVeiculo} excluir={painel.excluirVeiculo} />)}
-              {!painel.veiculos.length && <p className="admin-vazio">Nenhum veículo cadastrado.</p>}
-            </div>
+          {painel.carregando && !painel.usuarios.length && !painel.veiculos.length ? <p className="admin-carregando" role="status">Carregando cadastros…</p> : <>
+            <ListaCadastros titulo="Usuários" itens={painel.usuarios}
+              pesquisar={(usuario) => `${usuario.nome} ${usuario.email}`}
+              resumo={(usuario) => <div><strong>{usuario.nome}</strong><span>{usuario.email} · {usuario.perfil === "ADMIN" ? "Administrador" : "Cliente"} · {usuario.ativo ? "Ativo" : "Inativo"}</span></div>}
+              renderizar={(usuario) => <EditarUsuario usuario={usuario} usuarioLogado={painel.user} processando={painel.processando === `usuario-${usuario.id}`} salvar={painel.atualizarUsuario} excluir={painel.excluirUsuario} />} />
+            <ListaCadastros titulo="Veículos" itens={painel.veiculos}
+              pesquisar={(veiculo) => `${veiculo.marca} ${veiculo.modelo}`}
+              resumo={(veiculo) => <div><strong>{veiculo.marca} {veiculo.modelo}</strong><span>{veiculo.anoFabricacao}/{veiculo.anoModelo} · {veiculo.situacao === "DISPONIVEL" ? "Disponível" : veiculo.situacao === "VENDIDO" ? "Vendido" : "Inativo"}</span></div>}
+              renderizar={(veiculo) => <EditarVeiculo veiculo={veiculo} anoMaximo={painel.anoMaximo} processando={painel.processando === `veiculo-${veiculo.id}`} salvar={painel.atualizarVeiculo} excluir={painel.excluirVeiculo} />} />
           </>}
         </section> : secao === "cadastro" ? <div className="admin-grid">
           <form className="admin-form" onSubmit={painel.usuario.enviar}>

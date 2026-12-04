@@ -103,7 +103,8 @@ describe('painel administrativo', () => {
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
     vi.mocked(veiculoService.excluir).mockResolvedValue();
     abrir(<Admin />);
-    await screen.findByRole('heading', { name: 'Toyota Corolla' });
+    const registro = (await screen.findByText('Toyota Corolla', { selector: 'strong' })).closest('details')!;
+    await user.click(registro.querySelector('summary')!);
     await user.click(screen.getByRole('button', { name: 'Desativar' }));
     expect(confirmar).toHaveBeenCalledWith(expect.stringContaining('Fotos e agendamentos existentes serão mantidos'));
     await waitFor(() => expect(veiculoService.excluir).toHaveBeenCalledWith(2));
@@ -140,7 +141,7 @@ describe('painel administrativo', () => {
   it('envia cliente, veículo e horário selecionados no agendamento', async () => {
     const user = userEvent.setup();
     abrir(<Admin />);
-    await screen.findByText('Maria');
+    await screen.findByText('Maria', { selector: 'strong' });
     await user.click(screen.getByRole('button', { name: 'Test-drives' }));
     await screen.findByRole('option', { name: '10:00' });
     await user.selectOptions(screen.getByLabelText('Cliente'), '3');
@@ -151,5 +152,23 @@ describe('painel administrativo', () => {
       usuarioId: 3, veiculoId: 2, inicio: `${data}T10:00:00`,
     }));
     expect(await screen.findByText('Test-drive agendado.')).toBeInTheDocument();
+  });
+
+  it('permite pesquisar e percorrer os cadastros sem perder as ações de edição', async () => {
+    const user = userEvent.setup();
+    vi.mocked(veiculoService.listarTodos).mockResolvedValue(Array.from({ length: 10 }, (_, i) => ({
+      ...carro, id: i + 1, modelo: `Modelo ${i + 1}`,
+    })));
+    abrir(<Admin />);
+    const secao = await screen.findByRole('region', { name: 'Veículos' });
+    expect(within(secao).getByText('Modelo 1', { exact: false, selector: 'strong' })).toBeInTheDocument();
+    expect(within(secao).queryByText('Toyota Modelo 9', { selector: 'strong' })).not.toBeInTheDocument();
+    await user.click(within(secao).getByRole('button', { name: 'Próxima' }));
+    expect(within(secao).getByText('Toyota Modelo 9', { selector: 'strong' })).toBeInTheDocument();
+    await user.type(within(secao).getByLabelText('Buscar veículos'), 'modelo 2');
+    const resumo = within(secao).getByText('Toyota Modelo 2', { selector: 'strong' });
+    await user.click(resumo.closest('summary')!);
+    expect(within(secao).getByLabelText('Marca')).toHaveValue('Toyota');
+    expect(within(secao).getByRole('button', { name: 'Desativar' })).toBeEnabled();
   });
 });
