@@ -34,6 +34,8 @@ Abra `http://localhost:5173`. Se alterar o `.env`, reinicie o Vite.
 
 O cadastro de veículos exige pelo menos uma foto JPEG, PNG ou WebP. A primeira foto enviada é usada como capa no catálogo.
 
+No painel administrativo, **Desativar** retira o veículo do catálogo sem apagar fotos ou agendamentos existentes. O administrador pode reativá-lo alterando a situação para **Disponível**.
+
 ## Agendamento de test-drive
 
 Clientes autenticados podem agendar test-drives na página de detalhes de um veículo, consultar seus agendamentos e cancelar os futuros. O painel administrativo possui a aba **Test-drives**. Nela, o administrador seleciona um cliente ativo, um veículo disponível, a data e um dos horários livres retornados pela API.

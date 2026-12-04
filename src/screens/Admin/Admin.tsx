@@ -107,9 +107,9 @@ function EditarVeiculo({ veiculo, anoMaximo, processando, salvar, excluir }: {
         <CamposVeiculo veiculo={veiculo} anoMaximo={anoMaximo} />
         <div className="admin-acoes admin-linha">
           <button type="submit">Salvar alterações</button>
-          <button type="button" className="perigo" onClick={() => {
-            if (window.confirm(`Excluir ${veiculo.marca} ${veiculo.modelo} e todas as suas fotos?`)) excluir(veiculo.id);
-          }}>Excluir</button>
+          <button type="button" className="perigo" disabled={veiculo.situacao === "INATIVO"} onClick={() => {
+            if (window.confirm(`Desativar ${veiculo.marca} ${veiculo.modelo}? O veículo sairá do catálogo. Fotos e agendamentos existentes serão mantidos.`)) excluir(veiculo.id);
+          }}>Desativar</button>
         </div>
       </fieldset>
     </form>

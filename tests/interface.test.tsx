@@ -18,7 +18,7 @@ vi.mock('../src/components/VeiculoCartao/VeiculoCartao.tsx', () => ({
 }));
 vi.mock('../src/contexts/AuthContext.ts', () => ({ useAuth: vi.fn() }));
 vi.mock('../src/services/veiculoService', () => ({
-  veiculoService: { listar: vi.fn(), listarTodos: vi.fn(), cadastrar: vi.fn() },
+  veiculoService: { listar: vi.fn(), listarTodos: vi.fn(), cadastrar: vi.fn(), excluir: vi.fn() },
 }));
 vi.mock('../src/services/adminService', () => ({ adminService: { listarUsuarios: vi.fn() } }));
 vi.mock('../src/services/testDriveService', () => ({
@@ -98,6 +98,18 @@ describe('login', () => {
 });
 
 describe('painel administrativo', () => {
+  it('desativa o veículo com aviso sobre os dados preservados', async () => {
+    const user = userEvent.setup();
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.mocked(veiculoService.excluir).mockResolvedValue();
+    abrir(<Admin />);
+    await screen.findByRole('heading', { name: 'Toyota Corolla' });
+    await user.click(screen.getByRole('button', { name: 'Desativar' }));
+    expect(confirmar).toHaveBeenCalledWith(expect.stringContaining('Fotos e agendamentos existentes serão mantidos'));
+    await waitFor(() => expect(veiculoService.excluir).toHaveBeenCalledWith(2));
+    expect(await screen.findByText('Veículo desativado.')).toBeInTheDocument();
+  });
+
   it('mostra histórico, filtra por veículo e permite marcar test-drive encerrado', async () => {
     const user = userEvent.setup();
     const passado = { id: 10, usuarioId: 3, usuario: 'Maria', veiculoId: 2, veiculo: 'Toyota Corolla',

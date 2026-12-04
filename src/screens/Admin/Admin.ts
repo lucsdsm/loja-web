@@ -219,7 +219,7 @@ export function useAdmin() {
   const atualizarVeiculo = (id: number, dados: CadastroVeiculo) =>
     executar(`veiculo-${id}`, async () => { await veiculoService.atualizar(id, dados); }, "Veículo atualizado.");
   const excluirVeiculo = (id: number) =>
-    executar(`veiculo-${id}`, () => veiculoService.excluir(id), "Veículo excluído.");
+    executar(`veiculo-${id}`, () => veiculoService.excluir(id), "Veículo desativado.");
 
   return {
     user, isAuthenticated, isAdmin, usuarios, veiculos, carregando, processando,
