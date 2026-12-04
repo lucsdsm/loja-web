@@ -73,7 +73,7 @@ export default function Cadastro() {
           <div className="form-group">
             <label htmlFor="cadastro-senha">Senha</label>
             <input id="cadastro-senha" name="senha" type="password" autoComplete="new-password" minLength={7} maxLength={72} required />
-            <small>Use pelo menos 7 caracteres e no máximo 72 bytes em UTF-8.</small>
+            <small>Use pelo menos 7 caracteres.</small>
           </div>
           <div className="form-group">
             <label htmlFor="cadastro-confirmacao">Confirme a senha</label>

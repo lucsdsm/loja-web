@@ -23,6 +23,44 @@ npm run dev
 
 Abra `http://localhost:5173`. Se alterar o `.env`, reinicie o Vite.
 
+## ZIP para publicação
+
+O build de produção abaixo usa `/api`, de forma que o frontend e a API sejam acessados pela mesma origem. Na raiz do projeto, execute no PowerShell:
+
+```powershell
+$env:VITE_API_URL = '/api'
+npm.cmd ci
+npm.cmd run build
+New-Item -ItemType Directory -Force artifacts | Out-Null
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+Add-Type -AssemblyName System.IO.Compression
+$raizDist = (Resolve-Path 'dist').Path
+$caminhoZip = Join-Path (Resolve-Path 'artifacts').Path 'loja-web.zip'
+if (Test-Path -LiteralPath $caminhoZip) { Remove-Item -LiteralPath $caminhoZip }
+$arquivo = [System.IO.Compression.ZipFile]::Open($caminhoZip, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    Get-ChildItem -LiteralPath $raizDist -File -Recurse | ForEach-Object {
+        $nomeEntrada = $_.FullName.Substring($raizDist.Length + 1).Replace('\', '/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($arquivo, $_.FullName, $nomeEntrada) | Out-Null
+    }
+} finally { $arquivo.Dispose() }
+```
+
+Publique o conteúdo do ZIP na raiz do servidor web e configure o fallback de rotas para `index.html`. Configure também um proxy para encaminhar `/api/` a `http://127.0.0.1:8080` mantendo o caminho. Exemplo de locais do Nginx dentro do bloco `server`:
+
+```nginx
+location /api/ {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    client_max_body_size 12m;
+}
+location / {
+    try_files $uri $uri/ /index.html;
+}
+```
+
+O `root` do Nginx deve apontar para a pasta onde o ZIP foi extraído. O proxy pressupõe que a API e o servidor web estejam na mesma máquina; ajuste o endereço de destino se a infraestrutura do professor for diferente.
+
 ## Telas
 
 - `/` — página inicial
