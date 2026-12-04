@@ -7,6 +7,7 @@ export interface AgendamentoTestDrive {
   inicio: string;
   fim: string;
   criadoEm: string;
+  situacao: "CONFIRMADO" | "CANCELADO" | "REALIZADO";
 }
 
 export interface NovoAgendamento {

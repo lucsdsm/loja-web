@@ -38,7 +38,7 @@ O cadastro de veículos exige pelo menos uma foto JPEG, PNG ou WebP. A primeira 
 
 Clientes autenticados podem agendar test-drives na página de detalhes de um veículo, consultar seus agendamentos e cancelar os futuros. O painel administrativo possui a aba **Test-drives**. Nela, o administrador seleciona um cliente ativo, um veículo disponível, a data e um dos horários livres retornados pela API.
 
-Cada test-drive dura 30 minutos. Os horários começam a cada 30 minutos, de segunda a sábado, das 9h às 16h30, com término até 17h. O painel também mostra a agenda da data selecionada e permite cancelar um agendamento.
+Cada test-drive dura 30 minutos. Os horários começam a cada 30 minutos, de segunda a sábado, das 9h às 16h30, com término até 17h. O painel mostra a agenda por data e veículo, incluindo os estados confirmado, cancelado e realizado. O administrador pode cancelar reservas futuras e marcar test-drives encerrados como realizados.
 
 Depois de um cadastro ou cancelamento, a disponibilidade é consultada novamente. Caso outro pedido ocupe o horário antes da confirmação, a API rejeita o conflito e o frontend apresenta a mensagem recebida.
 

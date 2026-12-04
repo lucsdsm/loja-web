@@ -22,7 +22,7 @@ vi.mock('../src/services/veiculoService', () => ({
 }));
 vi.mock('../src/services/adminService', () => ({ adminService: { listarUsuarios: vi.fn() } }));
 vi.mock('../src/services/testDriveService', () => ({
-  testDriveService: { listar: vi.fn(), consultarDisponibilidade: vi.fn(), agendar: vi.fn() },
+  testDriveService: { listar: vi.fn(), consultarDisponibilidade: vi.fn(), agendar: vi.fn(), realizar: vi.fn() },
 }));
 
 const carro = {
@@ -98,6 +98,22 @@ describe('login', () => {
 });
 
 describe('painel administrativo', () => {
+  it('mostra histórico, filtra por veículo e permite marcar test-drive encerrado', async () => {
+    const user = userEvent.setup();
+    const passado = { id: 10, usuarioId: 3, usuario: 'Maria', veiculoId: 2, veiculo: 'Toyota Corolla',
+      inicio: '2020-01-01T10:00:00', fim: '2020-01-01T10:30:00', criadoEm: '2019-12-01T10:00:00', situacao: 'CONFIRMADO' as const };
+    vi.mocked(testDriveService.listar).mockResolvedValue([passado, { ...passado, id: 11, situacao: 'CANCELADO' }]);
+    vi.mocked(testDriveService.realizar).mockResolvedValue({ ...passado, situacao: 'REALIZADO' });
+    abrir(<Admin />);
+    await user.click(screen.getByRole('button', { name: 'Test-drives' }));
+    expect(await screen.findByText('Cancelado')).toBeInTheDocument();
+    expect(screen.getByText('Confirmado')).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Filtrar agenda por veículo'), '2');
+    await waitFor(() => expect(testDriveService.listar).toHaveBeenLastCalledWith(expect.any(String), expect.any(AbortSignal), 2));
+    await user.click(screen.getByRole('button', { name: 'Marcar como realizado' }));
+    await waitFor(() => expect(testDriveService.realizar).toHaveBeenCalledWith(10));
+  });
+
   it('exige os dados e a fotografia para cadastrar um veículo', async () => {
     const user = userEvent.setup();
     abrir(<Admin />);

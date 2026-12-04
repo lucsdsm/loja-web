@@ -120,6 +120,12 @@ function AgendaTestDrive({ painel }: { painel: ReturnType<typeof useAdmin> }) {
   const veiculosDisponiveis = painel.veiculos.filter((veiculo) => veiculo.situacao === "DISPONIVEL");
   const clientes = painel.usuarios.filter((usuario) => usuario.ativo && usuario.perfil === "CLIENTE");
   const [veiculoId, setVeiculoId] = useState(0);
+  const [agora, setAgora] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setAgora(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!veiculoId && veiculosDisponiveis.length) setVeiculoId(veiculosDisponiveis[0].id);
@@ -155,7 +161,7 @@ function AgendaTestDrive({ painel }: { painel: ReturnType<typeof useAdmin> }) {
           <option value="">Selecione</option>
           {veiculosDisponiveis.map((veiculo) => <option key={veiculo.id} value={veiculo.id}>{veiculo.marca} {veiculo.modelo}</option>)}
         </select></label>
-        <label>Data<input type="date" value={painel.dataAgenda} min={painel.dataMinima} onChange={(evento) => painel.setDataAgenda(evento.target.value)} required /></label>
+        <label>Data<input type="date" value={painel.dataAgenda} onChange={(evento) => painel.setDataAgenda(evento.target.value)} required /></label>
         <label>Horário<select name="horario" required disabled={!painel.horarios.length}>
           <option value="">{painel.horarios.length ? "Selecione" : "Nenhum horário livre"}</option>
           {painel.horarios.map((horario) => <option key={horario} value={horario.slice(0, 5)}>{horario.slice(0, 5)}</option>)}
@@ -167,13 +173,19 @@ function AgendaTestDrive({ painel }: { painel: ReturnType<typeof useAdmin> }) {
     </form>
 
     <div className="admin-agenda-lista">
-      <div className="admin-lista-cabecalho"><h2>Agenda de {painel.dataAgenda.split("-").reverse().join("/")}</h2><span>{painel.agendamentos.length} agendados</span></div>
+      <div className="admin-lista-cabecalho"><h2>Agenda de {painel.dataAgenda.split("-").reverse().join("/")}</h2><span>{painel.agendamentos.length} registros</span></div>
+      <label>Filtrar agenda por veículo <select value={painel.filtroVeiculo} onChange={(evento) => painel.setFiltroVeiculo(Number(evento.target.value))}>
+        <option value={0}>Todos os veículos</option>
+        {painel.veiculos.map((veiculo) => <option key={veiculo.id} value={veiculo.id}>{veiculo.marca} {veiculo.modelo}</option>)}
+      </select></label>
       {painel.agendamentos.map((agendamento) => <article className="admin-agendamento" key={agendamento.id}>
         <div><strong>{hora(agendamento.inicio)}–{hora(agendamento.fim)}</strong><span>{agendamento.veiculo}</span></div>
         <div><span>Cliente</span><strong>{agendamento.usuario}</strong></div>
-        <button type="button" className="perigo" onClick={() => {
+        <div><span>Situação</span><strong>{agendamento.situacao === "CONFIRMADO" ? "Confirmado" : agendamento.situacao === "CANCELADO" ? "Cancelado" : "Realizado"}</strong></div>
+        {agendamento.situacao === "CONFIRMADO" && new Date(agendamento.inicio).getTime() > agora && <button type="button" className="perigo" onClick={() => {
           if (window.confirm(`Cancelar o test-drive de ${agendamento.usuario}?`)) painel.cancelarTestDrive(agendamento.id);
-        }}>Cancelar</button>
+        }}>Cancelar</button>}
+        {agendamento.situacao === "CONFIRMADO" && new Date(agendamento.fim).getTime() <= agora && <button type="button" onClick={() => painel.realizarTestDrive(agendamento.id)}>Marcar como realizado</button>}
       </article>)}
       {!painel.agendamentos.length && <p className="admin-vazio">Nenhum test-drive agendado nesta data.</p>}
     </div>

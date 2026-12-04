@@ -86,8 +86,8 @@ export default function AgendarTestDrive({ veiculo }: { veiculo: Veiculo }) {
     {erro && <p role="alert">{erro}</p>}
     <h3>Meus agendamentos</h3>
     {meus.length === 0 ? <p>Nenhum agendamento encontrado.</p> : <ul>{meus.map((item) =>
-      <li key={item.id}>{item.veiculo} — {item.inicio.replace('T', ' ').slice(0, 16)}{' '}
-        {new Date(item.inicio).getTime() > Date.now() && <button type="button" onClick={() => cancelar(item.id)}>Cancelar</button>}
+      <li key={item.id}>{item.veiculo} — {item.inicio.replace('T', ' ').slice(0, 16)} — {item.situacao === 'CONFIRMADO' ? 'Confirmado' : item.situacao === 'CANCELADO' ? 'Cancelado' : 'Realizado'}{' '}
+        {item.situacao === 'CONFIRMADO' && new Date(item.inicio).getTime() > Date.now() && <button type="button" onClick={() => cancelar(item.id)}>Cancelar</button>}
       </li>)}</ul>}
   </section>;
 }

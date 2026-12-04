@@ -90,6 +90,7 @@ export function useAdmin() {
   const [mensagemGestao, setMensagemGestao] = useState<Mensagem>();
   const [agendamentos, setAgendamentos] = useState<AgendamentoTestDrive[]>([]);
   const [dataAgenda, setDataAgenda] = useState(dataLocal);
+  const [filtroVeiculo, setFiltroVeiculo] = useState(0);
   const [horarios, setHorarios] = useState<string[]>([]);
   const [mensagemAgenda, setMensagemAgenda] = useState<Mensagem>();
   const [agendando, setAgendando] = useState(false);
@@ -103,7 +104,7 @@ export function useAdmin() {
     Promise.all([
       adminService.listarUsuarios(),
       veiculoService.listarTodos(controller.signal),
-      testDriveService.listar(dataAgenda, controller.signal),
+      testDriveService.listar(dataAgenda, controller.signal, filtroVeiculo || undefined),
     ])
       .then(([listaUsuarios, listaVeiculos, listaAgendamentos]) => {
         if (!controller.signal.aborted) {
@@ -119,7 +120,7 @@ export function useAdmin() {
         if (!controller.signal.aborted) setCarregando(false);
       });
     return () => controller.abort();
-  }, [isAdmin, versao, dataAgenda]);
+  }, [isAdmin, versao, dataAgenda, filtroVeiculo]);
 
   async function consultarHorarios(veiculoId: number, data: string, signal?: AbortSignal) {
     if (!veiculoId || !data) {
@@ -153,6 +154,17 @@ export function useAdmin() {
     try {
       await testDriveService.cancelar(id);
       setMensagemAgenda({ tipo: "sucesso", texto: "Agendamento cancelado." });
+      atualizarListas();
+    } catch (erro) {
+      setMensagemAgenda({ tipo: "erro", texto: mensagemErro(erro) });
+    }
+  }
+
+  async function realizarTestDrive(id: number) {
+    setMensagemAgenda(undefined);
+    try {
+      await testDriveService.realizar(id);
+      setMensagemAgenda({ tipo: "sucesso", texto: "Test-drive marcado como realizado." });
       atualizarListas();
     } catch (erro) {
       setMensagemAgenda({ tipo: "erro", texto: mensagemErro(erro) });
@@ -213,8 +225,8 @@ export function useAdmin() {
     user, isAuthenticated, isAdmin, usuarios, veiculos, carregando, processando,
     mensagemGestao, anoMaximo: new Date().getFullYear() + 1, limitesFotos,
     usuario, veiculo, atualizarUsuario, excluirUsuario, atualizarVeiculo, excluirVeiculo,
-    agendamentos, dataAgenda, setDataAgenda, horarios, consultarHorarios,
-    mensagemAgenda, agendando, agendarTestDrive, cancelarTestDrive, dataMinima: dataLocal(),
+    agendamentos, dataAgenda, setDataAgenda, filtroVeiculo, setFiltroVeiculo, horarios, consultarHorarios,
+    mensagemAgenda, agendando, agendarTestDrive, cancelarTestDrive, realizarTestDrive,
   };
 }
 

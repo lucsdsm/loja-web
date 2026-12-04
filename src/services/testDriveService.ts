@@ -2,9 +2,9 @@ import { api } from "./api";
 import type { AgendamentoTestDrive, NovoAgendamento } from "../types/testDrive";
 
 export const testDriveService = {
-  async listar(data: string, signal?: AbortSignal) {
+  async listar(data: string, signal?: AbortSignal, veiculoId?: number) {
     const resposta = await api.get<AgendamentoTestDrive[]>("/test-drives", {
-      params: { data }, signal,
+      params: { data, veiculoId }, signal,
     });
     return resposta.data;
   },
@@ -28,5 +28,9 @@ export const testDriveService = {
 
   async cancelar(id: number) {
     await api.delete(`/test-drives/${id}`);
+  },
+  async realizar(id: number) {
+    const resposta = await api.post<AgendamentoTestDrive>(`/test-drives/${id}/realizar`);
+    return resposta.data;
   },
 };
